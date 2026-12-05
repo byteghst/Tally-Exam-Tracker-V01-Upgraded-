@@ -1,5 +1,6 @@
 import { calculateScore } from '@/lib/scoring';
 import { parseISODate } from '@/lib/dates';
+import { compareText } from '@/lib/sort';
 import type { Exam } from '@/types';
 
 export interface ExamTrendPoint {
@@ -40,5 +41,5 @@ export function computeExamTrendPoints(exams: Exam[]): ExamTrendPoint[] {
           };
     })
     .filter((p): p is ExamTrendPoint => p !== null)
-    .sort((a, b) => a.date.localeCompare(b.date));
+    .sort((a, b) => compareText(a.date, b.date));
 }

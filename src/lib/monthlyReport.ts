@@ -1,4 +1,5 @@
 import { calculateScore } from '@/lib/scoring';
+import { compareText } from '@/lib/sort';
 import type { Exam, ExamType, Task, TaskPriority } from '@/types';
 import type { StudySession, StudySubject } from '@/store/studyStore';
 
@@ -110,14 +111,14 @@ export function computeMonthlyReport({ exams, tasks, sessions, subjects, year, m
   const monthDate = new Date(year, month, 1);
 
   // ---- Exams ----
-  const monthExams = exams.filter((e) => e.date.startsWith(key));
+  const monthExams = exams.filter((e) => (e.date ?? '').startsWith(key));
   const items = monthExams
     .map(scoreExam)
     .filter((x): x is ReportExam => x !== null)
-    .sort((a, b) => a.date.localeCompare(b.date));
+    .sort((a, b) => compareText(a.date, b.date));
   const average = averageOf(items);
   const previousItems = exams
-    .filter((e) => e.date.startsWith(prevKey))
+    .filter((e) => (e.date ?? '').startsWith(prevKey))
     .map(scoreExam)
     .filter((x): x is ReportExam => x !== null);
   const previousAverage = averageOf(previousItems);

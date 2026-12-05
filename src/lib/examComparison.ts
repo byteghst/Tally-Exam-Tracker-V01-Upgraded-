@@ -1,4 +1,5 @@
 import { calculateScore } from '@/lib/scoring';
+import { compareText } from '@/lib/sort';
 import type { Exam } from '@/types';
 
 export interface ExamComparison {
@@ -32,7 +33,7 @@ function scoreOf(exam: Exam) {
 export function compareToPrevious(exam: Exam, allExams: Exam[]): ExamComparison {
   const priorOfType = allExams
     .filter((e) => e.id !== exam.id && e.type === exam.type && e.status === 'completed' && e.date < exam.date)
-    .sort((a, b) => b.date.localeCompare(a.date));
+    .sort((a, b) => compareText(b.date, a.date));
 
   const previousExam = priorOfType[0];
   const currentPercentage = scoreOf(exam).percentage;

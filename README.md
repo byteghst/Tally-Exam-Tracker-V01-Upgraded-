@@ -162,6 +162,10 @@ npm run test                 # run the test suite
 npm run android:sync         # build and sync into the Capacitor Android project
 ```
 
+### Sorting convention
+
+Always use the helpers in `src/lib/sort.ts` (`compareText`, `compareNumber`, `compareDate`); never call `localeCompare` directly in a comparator. The helpers treat missing values as empty, so a briefly incomplete row can never crash a screen.
+
 ### Environment
 
 Copy `.env.example` to `.env`:

@@ -1,8 +1,8 @@
 import { useAuthStore } from '@/store/authStore';
-import { useExamStore } from '@/store/examStore';
+import { normalizeExam, useExamStore } from '@/store/examStore';
 import { useTaskStore } from '@/store/taskStore';
 import { useExamConfigStore } from '@/store/examConfigStore';
-import { useDeadlineStore, type Deadline } from '@/store/deadlineStore';
+import { normalizeDeadline, useDeadlineStore, type Deadline } from '@/store/deadlineStore';
 import { readSnapshot, writeSnapshot, type SnapshotKey } from '@/lib/offlineCache';
 import type { Exam, ExamConfig, Task } from '@/types';
 
@@ -12,7 +12,7 @@ import type { Exam, ExamConfig, Task } from '@/types';
  * store that has already loaded from the account is left alone.
  */
 export function restoreSnapshots(userId: string): void {
-  const exams = readSnapshot<Exam>(userId, 'exams');
+  const exams = readSnapshot<Partial<Exam>>(userId, 'exams')?.map(normalizeExam);
   if (exams && !useExamStore.getState().loaded) useExamStore.setState({ exams, loaded: true });
 
   const tasks = readSnapshot<Task>(userId, 'tasks');
@@ -21,7 +21,7 @@ export function restoreSnapshots(userId: string): void {
   const configs = readSnapshot<ExamConfig>(userId, 'configs');
   if (configs && !useExamConfigStore.getState().loaded) useExamConfigStore.setState({ configs, loaded: true });
 
-  const deadlines = readSnapshot<Deadline>(userId, 'deadlines');
+  const deadlines = readSnapshot<Partial<Deadline>>(userId, 'deadlines')?.map(normalizeDeadline);
   if (deadlines && !useDeadlineStore.getState().loaded) useDeadlineStore.setState({ deadlines, loaded: true });
 }
 

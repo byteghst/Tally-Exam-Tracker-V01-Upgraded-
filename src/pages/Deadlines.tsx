@@ -13,6 +13,7 @@ import { useDeadlineStore, type Deadline } from '@/store/deadlineStore';
 import { formatDate, todayISO } from '@/lib/dates';
 import { targetTime } from '@/lib/countdown';
 import { formatTime12 } from '@/lib/deadlineFormat';
+import { compareNumber, compareText } from '@/lib/sort';
 
 // Priority shows as a small coloured dot, the same as on Tasks.
 const PRIORITY_DOT: Record<string, string> = {
@@ -22,7 +23,7 @@ const PRIORITY_DOT: Record<string, string> = {
 };
 
 function byDue(a: Deadline, b: Deadline): number {
-  return a.dueDate.localeCompare(b.dueDate) || (a.dueTime ?? '99:99').localeCompare(b.dueTime ?? '99:99');
+  return compareText(a.dueDate, b.dueDate) || compareText(a.dueTime ?? '99:99', b.dueTime ?? '99:99');
 }
 
 /** A deadline with no time is due by the end of its day. */
@@ -47,7 +48,7 @@ export function Deadlines() {
   const upcoming = open.filter((d) => d.dueDate >= today).sort(byDue);
   const finished = deadlines
     .filter((d) => d.status === 'done')
-    .sort((a, b) => b.updatedAt - a.updatedAt)
+    .sort((a, b) => compareNumber(b.updatedAt, a.updatedAt))
     .slice(0, 10);
   const next = upcoming[0] ?? overdue[0];
 

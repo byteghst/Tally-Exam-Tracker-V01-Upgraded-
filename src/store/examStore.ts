@@ -31,31 +31,50 @@ interface ExamRow {
   updated_at: string;
 }
 
-function mapExam(row: ExamRow): Exam {
+/** A timestamp string as epoch ms; a missing or invalid value becomes 0 instead of NaN. */
+function toTime(value: string | null | undefined): number {
+  if (!value) return 0;
+  const t = new Date(value).getTime();
+  return Number.isNaN(t) ? 0 : t;
+}
+
+/**
+ * Turns a database row into an Exam. Tolerant on purpose: a row that arrives
+ * incomplete (a partial realtime payload, an older saved copy) still becomes a
+ * fully formed Exam, with text fields as '' and numbers as 0, so nothing that
+ * later sorts or reads the list can hit an undefined value.
+ */
+function mapExam(row: Partial<ExamRow>): Exam {
   return {
-    id: row.id,
+    id: row.id ?? '',
     configId: row.config_id ?? undefined,
-    name: row.name,
-    type: row.type,
-    date: row.date,
+    name: row.name ?? '',
+    type: row.type ?? 'daily',
+    date: row.date ?? '',
     startTime: row.start_time ?? undefined,
-    status: row.status,
-    mcqCount: row.mcq_count,
-    mcqMarksEach: Number(row.mcq_marks_each),
-    writtenCount: row.written_count,
-    writtenMarksEach: Number(row.written_marks_each),
-    negativeMarkPerWrong: Number(row.negative_mark_per_wrong),
+    status: row.status ?? 'upcoming',
+    mcqCount: Number(row.mcq_count ?? 0),
+    mcqMarksEach: Number(row.mcq_marks_each ?? 0),
+    writtenCount: Number(row.written_count ?? 0),
+    writtenMarksEach: Number(row.written_marks_each ?? 0),
+    negativeMarkPerWrong: Number(row.negative_mark_per_wrong ?? 0),
     mcqCorrect: row.mcq_correct ?? undefined,
     mcqWrong: row.mcq_wrong ?? undefined,
     mcqUnanswered: row.mcq_unanswered ?? undefined,
-    writtenMarksObtained: row.written_marks_obtained !== null ? Number(row.written_marks_obtained) : undefined,
-    manualScoreOverride: row.manual_score_override !== null ? Number(row.manual_score_override) : undefined,
+    writtenMarksObtained:
+      row.written_marks_obtained !== null && row.written_marks_obtained !== undefined
+        ? Number(row.written_marks_obtained)
+        : undefined,
+    manualScoreOverride:
+      row.manual_score_override !== null && row.manual_score_override !== undefined
+        ? Number(row.manual_score_override)
+        : undefined,
     rank: row.rank ?? undefined,
     participants: row.participants ?? undefined,
     notes: row.notes ?? undefined,
     reminderMinutesBefore: row.reminder_minutes_before ?? undefined,
-    createdAt: new Date(row.created_at).getTime(),
-    updatedAt: new Date(row.updated_at).getTime()
+    createdAt: toTime(row.created_at),
+    updatedAt: toTime(row.updated_at)
   };
 }
 
@@ -140,6 +159,35 @@ function localExam(id: string, base: Exam | null, payload: ExamPayload): Exam {
   return mapExam(row);
 }
 
+/** An Exam as a database-shaped row (used to merge a partial realtime payload onto what we already have). */
+function rowFromExam(exam: Exam): Partial<ExamRow> {
+  return {
+    ...(toRow(exam) as Partial<ExamRow>),
+    id: exam.id,
+    created_at: exam.createdAt ? new Date(exam.createdAt).toISOString() : undefined,
+    updated_at: exam.updatedAt ? new Date(exam.updatedAt).toISOString() : undefined
+  };
+}
+
+/** Drops keys whose value is undefined so they cannot overwrite a real value when merged. */
+function definedOnly<T extends object>(obj: T): Partial<T> {
+  const out: Partial<T> = {};
+  for (const key of Object.keys(obj) as (keyof T)[]) {
+    if (obj[key] !== undefined) out[key] = obj[key];
+  }
+  return out;
+}
+
+/** Makes any exam-like object (for example one read back from an older saved copy) a complete Exam. */
+export function normalizeExam(exam: Partial<Exam>): Exam {
+  return mapExam({
+    ...(toRow(exam as Exam) as Partial<ExamRow>),
+    id: exam.id,
+    created_at: exam.createdAt ? new Date(exam.createdAt).toISOString() : undefined,
+    updated_at: exam.updatedAt ? new Date(exam.updatedAt).toISOString() : undefined
+  });
+}
+
 interface ExamStore {
   exams: Exam[];
   loading: boolean;
@@ -187,12 +235,22 @@ export const useExamStore = create<ExamStore>((set, get) => ({
     channel = supabase
       .channel('exams-sync')
       .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'exams' }, (payload) => {
-        const exam = mapExam(payload.new as ExamRow);
+        const exam = mapExam(definedOnly(payload.new as Partial<ExamRow>));
+        if (!exam.id) return;
         set((s) => (s.exams.some((e) => e.id === exam.id) ? s : { exams: [...s.exams, exam] }));
       })
       .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'exams' }, (payload) => {
-        const exam = mapExam(payload.new as ExamRow);
-        set((s) => ({ exams: s.exams.map((e) => (e.id === exam.id ? exam : e)) }));
+        const incoming = definedOnly(payload.new as Partial<ExamRow>);
+        if (!incoming.id) return;
+        // A payload may carry only some columns: lay it over the exam we already
+        // have so a missing field keeps its value instead of becoming undefined.
+        set((s) => {
+          const existing = s.exams.find((e) => e.id === incoming.id);
+          const exam = mapExam({ ...(existing ? rowFromExam(existing) : {}), ...incoming });
+          return existing
+            ? { exams: s.exams.map((e) => (e.id === exam.id ? exam : e)) }
+            : { exams: [...s.exams, exam] };
+        });
       })
       .on('postgres_changes', { event: 'DELETE', schema: 'public', table: 'exams' }, (payload) => {
         const oldId = (payload.old as { id: string }).id;

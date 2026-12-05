@@ -13,13 +13,15 @@ import { Analytics } from '@/pages/Analytics';
 import { Settings } from '@/pages/Settings';
 import { QuoteStudio } from '@/pages/QuoteStudio';
 import { NotFound } from '@/pages/NotFound';
+import { RouteError } from '@/components/layout/RouteError';
 
 export const router = createBrowserRouter(
   [
-    { path: '/login', element: <Login /> },
+    { path: '/login', element: <Login />, errorElement: <RouteError /> },
     {
       path: '/',
       element: <AppShell />,
+      errorElement: <RouteError />,
       children: [
         { index: true, element: <Navigate to="/dashboard" replace /> },
         { path: 'dashboard', element: <Dashboard /> },

@@ -26,8 +26,8 @@ interface ConfigTypeRow {
 function mapConfig(row: ConfigRow, typeRows: ConfigTypeRow[]): ExamConfig {
   return {
     id: row.id,
-    name: row.name,
-    negativeMarkPerWrong: Number(row.negative_mark_per_wrong),
+    name: row.name ?? '',
+    negativeMarkPerWrong: Number(row.negative_mark_per_wrong ?? 0),
     createdAt: new Date(row.created_at).getTime(),
     updatedAt: new Date(row.updated_at).getTime(),
     types: typeRows

@@ -37,18 +37,25 @@ interface DeadlineRow {
   updated_at: string;
 }
 
-function mapDeadline(row: DeadlineRow): Deadline {
+function toTime(value: string | null | undefined): number {
+  if (!value) return 0;
+  const t = new Date(value).getTime();
+  return Number.isNaN(t) ? 0 : t;
+}
+
+/** Tolerant on purpose: an incomplete row still becomes a complete Deadline ('' for text). */
+function mapDeadline(row: Partial<DeadlineRow>): Deadline {
   return {
-    id: row.id,
-    title: row.title,
-    dueDate: row.due_date,
+    id: row.id ?? '',
+    title: row.title ?? '',
+    dueDate: row.due_date ?? '',
     dueTime: row.due_time ? row.due_time.slice(0, 5) : undefined,
-    priority: row.priority,
+    priority: row.priority ?? 'medium',
     category: row.category ?? undefined,
     notes: row.notes ?? undefined,
-    status: row.status,
-    createdAt: new Date(row.created_at).getTime(),
-    updatedAt: new Date(row.updated_at).getTime()
+    status: row.status ?? 'open',
+    createdAt: toTime(row.created_at),
+    updatedAt: toTime(row.updated_at)
   };
 }
 
@@ -62,6 +69,22 @@ function toRow(data: Partial<DeadlinePayload>): Record<string, unknown> {
   if (data.notes !== undefined) row.notes = data.notes || null;
   if (data.status !== undefined) row.status = data.status;
   return row;
+}
+
+/** Makes any deadline-like object (for example one from an older saved copy) a complete Deadline. */
+export function normalizeDeadline(d: Partial<Deadline>): Deadline {
+  return mapDeadline({
+    id: d.id,
+    title: d.title,
+    due_date: d.dueDate,
+    due_time: d.dueTime ?? null,
+    priority: d.priority,
+    category: d.category ?? null,
+    notes: d.notes ?? null,
+    status: d.status,
+    created_at: d.createdAt ? new Date(d.createdAt).toISOString() : undefined,
+    updated_at: d.updatedAt ? new Date(d.updatedAt).toISOString() : undefined
+  });
 }
 
 /** A blank row, so a deadline built on the device has every column the mapper reads. */
