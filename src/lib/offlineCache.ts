@@ -3,9 +3,8 @@
  * the app can open and show the last known data with no connection.
  *
  * The account database stays the source of truth: every successful read
- * overwrites this copy. It is keyed by user id and wiped on sign-out. Study
- * data and settings already keep their own device copy (see studyStore and
- * settingsStore), so they are not part of this.
+ * overwrites this copy. It is keyed by user id and wiped on sign-out. Settings
+ * keep their own device copy (see settingsStore), so they are not part of this.
  */
 export type SnapshotKey = 'exams' | 'configs' | 'deadlines';
 

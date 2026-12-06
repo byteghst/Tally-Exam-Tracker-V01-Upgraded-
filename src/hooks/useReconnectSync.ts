@@ -14,7 +14,7 @@ const RETRY_DELAYS_MS = [1500, 4000, 10000];
  * changes still waiting): send the changes made offline first, then re-read
  * everything from the account. Realtime only delivers changes made while it
  * was connected, so anything changed on another device during the gap would
- * otherwise be missed. (The study store already does this itself.)
+ * otherwise be missed.
  */
 export function useReconnectSync(enabled: boolean): void {
   useEffect(() => {

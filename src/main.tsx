@@ -7,6 +7,7 @@ import { setupServiceWorker } from './setupServiceWorker';
 import { initAccent } from './lib/accent';
 import { useAuthStore } from './store/authStore';
 import { restoreSnapshots, startSnapshotPersistence } from './lib/snapshotSync';
+import { cleanupLegacyLocalData } from './lib/legacyCleanup';
 import { AppDownloadPrompt } from './components/features/update/AppDownloadPrompt';
 // Bundled fonts (work offline inside the Android app)
 import '@fontsource/plus-jakarta-sans/400.css';
@@ -28,6 +29,7 @@ import '@fontsource/space-grotesk/700.css';
 import '@fontsource/tiro-bangla/400.css';
 import './styles/globals.css';
 
+cleanupLegacyLocalData();
 initAccent();
 setupServiceWorker();
 useAuthStore.getState().init();

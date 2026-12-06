@@ -3,7 +3,6 @@ import { TallyLoader } from '@/components/ui/TallyLoader';
 import { useExamStore } from '@/store/examStore';
 import { useExamConfigStore } from '@/store/examConfigStore';
 import { useSettingsStore } from '@/store/settingsStore';
-import { useStudyStore } from '@/store/studyStore';
 import { useDeadlineStore } from '@/store/deadlineStore';
 
 const isLoading = (state: unknown) => Boolean((state as { loading?: boolean }).loading);
@@ -18,7 +17,6 @@ export function SyncIndicator() {
     useExamStore(isLoading),
     useExamConfigStore(isLoading),
     useSettingsStore(isLoading),
-    useStudyStore(isLoading),
     useDeadlineStore(isLoading)
   ].some(Boolean);
   const [show, setShow] = useState(false);

@@ -3,7 +3,6 @@ import type { Session, User } from '@supabase/supabase-js';
 import { clearStoredSession, readStoredSession, supabase } from '@/lib/supabase/client';
 import { clearSnapshots } from '@/lib/offlineCache';
 import { flushOutbox } from '@/lib/outbox';
-import { useStudyStore } from '@/store/studyStore';
 import { unregisterPush } from '@/lib/push';
 
 interface AuthStore {
@@ -117,16 +116,6 @@ export const useAuthStore = create<AuthStore>((set, get) => ({
         /* signing out matters more than a late sync */
       }
     }
-    // Send any study changes still waiting (give it a few seconds at most),
-    // then wipe the on-device study copy so the next person starts clean.
-    try {
-      await Promise.race([
-        useStudyStore.getState().flush(),
-        new Promise<void>((resolve) => setTimeout(resolve, 4000))
-      ]);
-    } catch {
-      /* signing out matters more than a late sync */
-    }
     // Stop the daily quote notification on this device while the session still exists.
     try {
       await Promise.race([unregisterPush(), new Promise<void>((resolve) => setTimeout(resolve, 3000))]);
@@ -142,7 +131,6 @@ export const useAuthStore = create<AuthStore>((set, get) => ({
     // the next launch would sign the person straight back in.
     clearStoredSession();
     clearSnapshots();
-    useStudyStore.getState().reset();
     set({ session: null, user: null });
   }
 }));

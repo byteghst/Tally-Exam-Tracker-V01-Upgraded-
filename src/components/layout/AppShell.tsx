@@ -15,7 +15,6 @@ import { useAuthStore } from '@/store/authStore';
 import { useExamStore } from '@/store/examStore';
 import { useExamConfigStore } from '@/store/examConfigStore';
 import { useSettingsStore } from '@/store/settingsStore';
-import { useStudyStore } from '@/store/studyStore';
 import { useDeadlineStore } from '@/store/deadlineStore';
 import { useNotificationSync } from '@/hooks/useNotificationSync';
 import { usePushNotifications } from '@/hooks/usePushNotifications';
@@ -28,7 +27,6 @@ export function AppShell() {
   const examStore = useExamStore();
   const configStore = useExamConfigStore();
   const settingsStore = useSettingsStore();
-  const studyStore = useStudyStore();
   const deadlineStore = useDeadlineStore();
 
   useNotificationSync();
@@ -49,19 +47,16 @@ export function AppShell() {
     configStore.hydrate();
     settingsStore.hydrate();
     deadlineStore.hydrate();
-    studyStore.hydrate(user.id);
     examStore.subscribe();
     configStore.subscribe();
     settingsStore.subscribe();
     deadlineStore.subscribe();
-    studyStore.subscribe();
 
     return () => {
       examStore.unsubscribe();
       configStore.unsubscribe();
       settingsStore.unsubscribe();
       deadlineStore.unsubscribe();
-      studyStore.unsubscribe();
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [user?.id]);
