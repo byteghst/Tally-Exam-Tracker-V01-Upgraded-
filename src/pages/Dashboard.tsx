@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { ExamForm } from '@/components/features/exams/ExamForm';
 import { DashboardGreeting } from '@/components/features/dashboard/DashboardGreeting';
+import { DashboardOverview } from '@/components/features/dashboard/DashboardOverview';
 import { ExamCountdownHero } from '@/components/widgets/ExamCountdownHero';
 import { PrayerFab } from '@/components/widgets/PrayerFab';
 import { PageLoader } from '@/components/ui/PageLoader';
@@ -29,7 +30,7 @@ export function Dashboard() {
 
   return (
     // Everything below reveals one block after another (see components/motion).
-    <Stagger className={compact ? 'space-y-8 py-4' : 'space-y-12 py-8'}>
+    <Stagger className={compact ? 'space-y-6 py-4' : 'space-y-8 py-8'}>
       <DashboardGreeting userName={settings.userName} exams={exams} />
 
       {/* While the very first read is still running, the loader stands in so the
@@ -39,6 +40,8 @@ export function Dashboard() {
       ) : (
         <ExamCountdownHero exam={nextExam} onAddExam={() => setExamFormOpen(true)} />
       )}
+
+      <DashboardOverview exams={exams} onAddExam={() => setExamFormOpen(true)} />
 
       <ExamForm open={examFormOpen} onClose={() => setExamFormOpen(false)} />
 

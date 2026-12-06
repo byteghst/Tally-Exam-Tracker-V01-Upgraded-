@@ -33,7 +33,9 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
       disabled={disabled || loading}
       aria-busy={loading || undefined}
       className={clsx(
-        'inline-flex items-center justify-center gap-2 rounded-control font-semibold transition-[transform,background-color,filter] duration-150',
+        // whitespace-nowrap + shrink-0: a label never wraps onto a second line, and the button
+        // keeps its width when it sits next to a long title.
+        'inline-flex shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-control font-semibold transition-[transform,background-color,filter] duration-150',
         'active:scale-[0.97]',
         'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-surface',
         'disabled:pointer-events-none disabled:opacity-50 disabled:active:scale-100',
