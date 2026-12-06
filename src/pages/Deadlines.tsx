@@ -15,7 +15,7 @@ import { targetTime } from '@/lib/countdown';
 import { formatTime12 } from '@/lib/deadlineFormat';
 import { compareNumber, compareText } from '@/lib/sort';
 
-// Priority shows as a small coloured dot, the same as on Tasks.
+// Priority shows as a small coloured dot.
 const PRIORITY_DOT: Record<string, string> = {
   high: 'bg-danger',
   medium: 'bg-saffron',

@@ -1,6 +1,5 @@
 import { useEffect } from 'react';
 import { useExamStore } from '@/store/examStore';
-import { useTaskStore } from '@/store/taskStore';
 import { useExamConfigStore } from '@/store/examConfigStore';
 import { useDeadlineStore } from '@/store/deadlineStore';
 import { useSettingsStore } from '@/store/settingsStore';
@@ -39,7 +38,6 @@ export function useReconnectSync(enabled: boolean): void {
         }
         if (cancelled) return;
         void useExamStore.getState().hydrate();
-        void useTaskStore.getState().hydrate();
         void useExamConfigStore.getState().hydrate();
         void useDeadlineStore.getState().hydrate();
         void useSettingsStore.getState().hydrate();

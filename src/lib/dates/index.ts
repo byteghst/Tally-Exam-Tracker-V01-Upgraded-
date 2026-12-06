@@ -1,4 +1,3 @@
-import type { RecurrenceRule } from '@/types';
 
 /** Returns today's date as a local yyyy-mm-dd string (never UTC-shifted). */
 export function todayISO(): string {
@@ -98,45 +97,4 @@ export function getMonthGrid(year: number, month: number, firstDayOfWeek: 0 | 1 
     days.push(toISODate(d));
   }
   return days;
-}
-
-/**
- * Expands a recurrence rule into concrete ISO dates within [fromISO, toISO] (inclusive).
- * Used to generate task instances on the fly rather than pre-materializing years of rows.
- */
-export function expandRecurrence(
-  rule: RecurrenceRule,
-  anchorISO: string,
-  fromISO: string,
-  toISO: string
-): string[] {
-  const anchor = parseISODate(anchorISO);
-  const from = parseISODate(fromISO);
-  const to = parseISODate(toISO);
-  const end = rule.endDate ? parseISODate(rule.endDate) : to;
-  const hardEnd = end < to ? end : to;
-  const interval = rule.interval && rule.interval > 0 ? rule.interval : 1;
-
-  const dates: string[] = [];
-  const cursor = new Date(Math.max(anchor.getTime(), from.getTime()));
-
-  // align cursor to a valid day-of-week set for weekly/custom before iterating
-  let guard = 0;
-  while (cursor.getTime() <= hardEnd.getTime() && guard < 3660) {
-    guard++;
-    const dow = cursor.getDay();
-    const matches =
-      rule.freq === 'daily' ||
-      (rule.freq === 'weekdays' && dow !== 0 && dow !== 6) ||
-      ((rule.freq === 'weekly' || rule.freq === 'custom') &&
-        (rule.daysOfWeek ?? [anchor.getDay()]).includes(dow));
-
-    if (matches) {
-      const iso = toISODate(cursor);
-      if (parseISODate(iso) >= from) dates.push(iso);
-    }
-    cursor.setDate(cursor.getDate() + (rule.freq === 'weekly' || rule.freq === 'custom' ? 1 : interval));
-  }
-
-  return dates;
 }

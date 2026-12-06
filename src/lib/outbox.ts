@@ -3,7 +3,7 @@ import { supabase } from '@/lib/supabase/client';
 import { useUIStore } from '@/store/uiStore';
 
 /**
- * Changes made while offline (exams, tasks, deadlines) are kept here, on the
+ * Changes made while offline (exams, deadlines) are kept here, on the
  * device, and sent to the account in order once a connection exists.
  *
  * - The store applies the change to what's on screen straight away.
@@ -12,7 +12,9 @@ import { useUIStore } from '@/store/uiStore';
  * - A change the account rejects (not a connection problem) is dropped and the
  *   person is told, so one bad change can never block the rest of the queue.
  */
-export type OutboxTable = 'exams' | 'tasks' | 'deadlines';
+export type OutboxTable = 'exams' | 'deadlines';
+
+const KNOWN_TABLES: readonly string[] = ['exams', 'deadlines'];
 
 type Row = Record<string, unknown>;
 
@@ -36,7 +38,9 @@ function read(userId: string): OutboxOp[] {
     const raw = localStorage.getItem(PREFIX + userId);
     if (!raw) return [];
     const parsed: unknown = JSON.parse(raw);
-    return Array.isArray(parsed) ? (parsed as OutboxOp[]) : [];
+    if (!Array.isArray(parsed)) return [];
+    // Drop anything queued for a table that no longer exists (e.g. changes saved by an older version).
+    return (parsed as OutboxOp[]).filter((o) => o && KNOWN_TABLES.includes(o.table));
   } catch {
     return [];
   }

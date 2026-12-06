@@ -49,7 +49,7 @@ export function UpdatePrompt() {
         }
       }}
       secondary={{ label: 'Maybe later', onClick: () => closePrompt(true) }}
-      footnote="On the page that opens, tap tally.apk under Assets. When the download finishes, open it and tap Install. Your exams and tasks live in your account, so nothing is lost. If Android asks, allow your browser to install apps."
+      footnote="On the page that opens, tap tally.apk under Assets. When the download finishes, open it and tap Install. Your exams live in your account, so nothing is lost. If Android asks, allow your browser to install apps."
     >
       <div className="space-y-3">
         <div className="flex items-center gap-2">

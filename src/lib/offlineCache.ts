@@ -1,5 +1,5 @@
 /**
- * On-device copy of the account's lists (exams, tasks, configs, deadlines), so
+ * On-device copy of the account's lists (exams, configs, deadlines), so
  * the app can open and show the last known data with no connection.
  *
  * The account database stays the source of truth: every successful read
@@ -7,7 +7,7 @@
  * data and settings already keep their own device copy (see studyStore and
  * settingsStore), so they are not part of this.
  */
-export type SnapshotKey = 'exams' | 'tasks' | 'configs' | 'deadlines';
+export type SnapshotKey = 'exams' | 'configs' | 'deadlines';
 
 const PREFIX = 'tally-offline-v1:';
 

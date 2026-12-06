@@ -1,12 +1,12 @@
 import { planNotifications } from './scheduling';
 import { useUIStore } from '@/store/uiStore';
-import type { Exam, NotificationPrefs, Task } from '@/types';
+import type { Exam, NotificationPrefs } from '@/types';
 
 const ICON = `${import.meta.env.BASE_URL}icons/icon-192.png`;
 
 /** How long to wait for the service worker before falling back to the plain Notification API. */
 const SW_WAIT_MS = 4000;
-/** A reminder you set on an exam or task is still shown if the app was closed up to this long past its time. */
+/** A reminder you set on an exam is still shown if the app was closed up to this long past its time. */
 const GRACE_REMINDER_MS = 30 * 60_000;
 /** The evening heads-up and the morning briefing stay useful for longer. */
 const GRACE_DAILY_MS = 6 * 3_600_000;
@@ -79,13 +79,12 @@ function isDailyKind(key: string): boolean {
 }
 
 /**
- * Shows whatever has come due while the app is open: reminders set on exams and
- * tasks, the evening-before heads-up and the morning briefing. Each is shown once.
+ * Shows whatever has come due while the app is open: reminders set on exams, the
+ * evening-before heads-up and the morning briefing. Each is shown once.
  * Calls `onFired` with the ids that were really shown, so they can be saved.
  */
 export async function checkAndFireWebReminders(
   exams: Exam[],
-  tasks: Task[],
   prefs: NotificationPrefs,
   alreadyNotifiedIds: string[],
   onFired: (newlyFiredIds: string[]) => void
@@ -97,7 +96,7 @@ export async function checkAndFireWebReminders(
     const now = Date.now();
     const notified = new Set(alreadyNotifiedIds);
     // Plan as if it were a few hours ago, so items whose time has just passed are still in the list.
-    const plan = planNotifications(exams, tasks, prefs, new Date(now - GRACE_DAILY_MS));
+    const plan = planNotifications(exams, prefs, new Date(now - GRACE_DAILY_MS));
     const due = plan.filter((item) => {
       if (notified.has(item.key) || firedThisSession.has(item.key)) return false;
       const age = now - item.fireAt.getTime();

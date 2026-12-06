@@ -1,7 +1,7 @@
-import type { Exam, NotificationPrefs, Task } from '@/types';
+import type { Exam, NotificationPrefs } from '@/types';
 import { parseISODate } from '@/lib/dates';
 
-export type ReminderKind = 'exam' | 'task';
+export type ReminderKind = 'exam';
 
 export interface ReminderItem {
   /** Composite id, e.g. "exam-<uuid>" — stable per entity. */
@@ -71,12 +71,8 @@ function minutesLabel(minutes: number): string {
   return `${hours}h ${rest}m`;
 }
 
-function isOpenTask(t: Task): boolean {
-  return t.status !== 'completed' && t.status !== 'archived' && t.status !== 'skipped';
-}
-
-/** Builds the reminders set on individual exams/tasks ("30 minutes before") that fire in the future. */
-export function getFutureReminders(exams: Exam[], tasks: Task[], now: Date = new Date()): ReminderItem[] {
+/** Builds the reminders set on individual exams ("30 minutes before") that fire in the future. */
+export function getFutureReminders(exams: Exam[], now: Date = new Date()): ReminderItem[] {
   const items: ReminderItem[] = [];
 
   for (const e of exams) {
@@ -95,22 +91,6 @@ export function getFutureReminders(exams: Exam[], tasks: Task[], now: Date = new
     });
   }
 
-  for (const t of tasks) {
-    if (!t.reminderMinutesBefore || !t.date || !isOpenTask(t)) continue;
-    const targetAt = combineDateAndTime(t.date, t.time);
-    const fireAt = new Date(targetAt.getTime() - t.reminderMinutesBefore * 60_000);
-    if (fireAt.getTime() <= now.getTime()) continue;
-    items.push({
-      id: `task-${t.id}`,
-      kind: 'task',
-      entityId: t.id,
-      title: t.name,
-      body: `Task in ${minutesLabel(t.reminderMinutesBefore)}${t.time ? ` · ${clock(targetAt)}` : ''}`,
-      fireAt,
-      targetAt
-    });
-  }
-
   return items.sort((a, b) => a.fireAt.getTime() - b.fireAt.getTime());
 }
 
@@ -121,35 +101,33 @@ export function getFutureReminders(exams: Exam[], tasks: Task[], now: Date = new
  */
 export function getDueReminders(
   exams: Exam[],
-  tasks: Task[],
   alreadyNotifiedIds: string[],
   now: Date = new Date(),
   graceMinutes = 30
 ): ReminderItem[] {
   const notified = new Set(alreadyNotifiedIds);
   const graceMs = graceMinutes * 60_000;
-  return getAllReminders(exams, tasks).filter((item) => {
+  return getAllReminders(exams).filter((item) => {
     if (notified.has(item.id)) return false;
     const diff = now.getTime() - item.fireAt.getTime();
     return diff >= 0 && diff <= graceMs;
   });
 }
 
-function getAllReminders(exams: Exam[], tasks: Task[]): ReminderItem[] {
-  return getFutureReminders(exams, tasks, new Date(0));
+function getAllReminders(exams: Exam[]): ReminderItem[] {
+  return getFutureReminders(exams, new Date(0));
 }
 
 /**
  * The complete list of notifications that should be scheduled with the OS:
- *  1. reminders set on individual exams/tasks,
+ *  1. reminders set on individual exams,
  *  2. an evening-before heads-up for each upcoming exam (8 PM the night before),
- *  3. a morning briefing (8 AM) on days that have an exam or tasks due.
+ *  3. a morning briefing (8 AM) on days that have an exam.
  * (2) and (3) need no per-item setup; each can be switched off in Settings,
  * and a missing setting counts as ON.
  */
 export function planNotifications(
   exams: Exam[],
-  tasks: Task[],
   prefs: NotificationPrefs,
   now: Date = new Date()
 ): PlannedNotification[] {
@@ -157,13 +135,13 @@ export function planNotifications(
   const horizon = now.getTime() + AUTO_HORIZON_DAYS * DAY_MS;
 
   // 1) Custom reminders
-  for (const r of getFutureReminders(prefs.exams ? exams : [], prefs.tasks ? tasks : [], now)) {
+  for (const r of getFutureReminders(prefs.exams ? exams : [], now)) {
     out.push({
       key: r.id,
-      title: r.kind === 'exam' ? `Exam: ${r.title}` : `Task: ${r.title}`,
+      title: `Exam: ${r.title}`,
       body: r.body,
       fireAt: r.fireAt,
-      path: r.kind === 'exam' ? `/exams/${r.entityId}` : '/tasks'
+      path: `/exams/${r.entityId}`
     });
   }
 
@@ -186,21 +164,18 @@ export function planNotifications(
   }
 
   // 3) Morning briefing
-  if (prefs.morningBriefing !== false && (prefs.exams || prefs.tasks)) {
+  if (prefs.morningBriefing !== false && prefs.exams) {
     for (let i = 0; i < BRIEFING_DAYS; i++) {
       const at = new Date(now.getFullYear(), now.getMonth(), now.getDate() + i, MORNING_HOUR, 0, 0, 0);
       if (at.getTime() <= now.getTime()) continue;
       const iso = isoOf(at);
-      const dayExams = prefs.exams
-        ? exams
-            .filter((e) => e.status === 'upcoming' && e.date === iso)
-            .sort(
-              (a, b) =>
-                combineDateAndTime(a.date, a.startTime).getTime() - combineDateAndTime(b.date, b.startTime).getTime()
-            )
-        : [];
-      const dayTasks = prefs.tasks ? tasks.filter((t) => t.date === iso && isOpenTask(t)) : [];
-      if (dayExams.length === 0 && dayTasks.length === 0) continue;
+      const dayExams = exams
+        .filter((e) => e.status === 'upcoming' && e.date === iso)
+        .sort(
+          (a, b) =>
+            combineDateAndTime(a.date, a.startTime).getTime() - combineDateAndTime(b.date, b.startTime).getTime()
+        );
+      if (dayExams.length === 0) continue;
 
       const parts: string[] = [];
       if (dayExams.length > 0) {
@@ -212,14 +187,13 @@ export function planNotifications(
             : `${dayExams.length} exams today, first: ${first.name}${when}`
         );
       }
-      if (dayTasks.length > 0) parts.push(`${dayTasks.length} task${dayTasks.length === 1 ? '' : 's'} due`);
 
       out.push({
         key: `brief-${iso}`,
         title: 'Today on Tally',
         body: parts.join(' · '),
         fireAt: at,
-        path: dayExams.length === 1 && dayTasks.length === 0 ? `/exams/${dayExams[0].id}` : '/dashboard'
+        path: dayExams.length === 1 ? `/exams/${dayExams[0].id}` : '/dashboard'
       });
     }
   }

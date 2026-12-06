@@ -14,7 +14,7 @@ interface DeadlineFormProps {
   onClose: () => void;
 }
 
-// Priority colours match the dots on the Tasks screen.
+// Priority colours: red = high, saffron = medium, green = low.
 const PRIORITY_OPTIONS = [
   { value: 'low' as DeadlinePriority, label: 'Low', color: 'bg-forest' },
   { value: 'medium' as DeadlinePriority, label: 'Medium', color: 'bg-saffron' },

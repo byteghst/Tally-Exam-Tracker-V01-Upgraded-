@@ -3,7 +3,6 @@ import { useNavigate } from 'react-router-dom';
 import { Capacitor } from '@capacitor/core';
 import { useAuthStore } from '@/store/authStore';
 import { useExamStore } from '@/store/examStore';
-import { useTaskStore } from '@/store/taskStore';
 import { useSettingsStore } from '@/store/settingsStore';
 import { usePrayerStore } from '@/store/prayerStore';
 import { usePrayerLogStore } from '@/store/prayerLogStore';
@@ -20,13 +19,13 @@ const WEB_CHECK_INTERVAL_MS = 60_000;
 const SYNC_DEBOUNCE_MS = 400;
 
 /**
- * Keeps scheduled reminders in sync with current exam/task data, and with the
+ * Keeps scheduled reminders in sync with current exam data, and with the
  * prayer reminders (prayer start, ten minutes left, prohibited times).
  *
  * Native: hands the full reminder plan to the OS whenever the data or the
  * notification settings change, when the app comes back to the foreground,
  * and when Settings asks for it (after allowing notifications, for example).
- * It never runs until exams, tasks and settings have actually loaded — an
+ * It never runs until exams and settings have actually loaded — an
  * empty, not-yet-loaded list must not be mistaken for "nothing to remind
  * about", which would cancel every scheduled reminder.
  *
@@ -41,8 +40,6 @@ export function useNotificationSync() {
   const userId = useAuthStore((s) => s.user?.id);
   const exams = useExamStore((s) => s.exams);
   const examsLoaded = useExamStore((s) => s.loaded);
-  const tasks = useTaskStore((s) => s.tasks);
-  const tasksLoaded = useTaskStore((s) => s.loaded);
   const { settings, updateSettings, loaded: settingsLoaded } = useSettingsStore();
   const prefs = settings.notificationPrefs;
   const cityName = usePrayerStore((s) => s.cityName);
@@ -99,7 +96,7 @@ export function useNotificationSync() {
   }, [isNative, userId]);
 
   // ---- Native: schedule ----
-  const ready = examsLoaded && tasksLoaded && settingsLoaded;
+  const ready = examsLoaded && settingsLoaded;
   useEffect(() => {
     if (!isNative || !ready) return;
     const timer = setTimeout(() => {
@@ -114,12 +111,12 @@ export function useNotificationSync() {
         { remindStart, remindEnding, remindProhibited },
         prayed
       );
-      syncNativeReminders(exams, tasks, prefs, prayerPlan).catch(() => {
+      syncNativeReminders(exams, prefs, prayerPlan).catch(() => {
         // scheduling is best-effort; a failure here shouldn't break the app
       });
     }, SYNC_DEBOUNCE_MS);
     return () => clearTimeout(timer);
-  }, [isNative, ready, exams, tasks, prefs, resyncTick, cityName, remindStart, remindEnding, remindProhibited, prayerLog]);
+  }, [isNative, ready, exams, prefs, resyncTick, cityName, remindStart, remindEnding, remindProhibited, prayerLog]);
 
   // ---- Web: check while the app is open ----
   useEffect(() => {
@@ -130,7 +127,6 @@ export function useNotificationSync() {
     function check() {
       void checkAndFireWebReminders(
         exams,
-        tasks,
         settingsRef.current.notificationPrefs,
         settingsRef.current.notifiedReminderIds,
         (firedIds) => {
@@ -149,5 +145,5 @@ export function useNotificationSync() {
       document.removeEventListener('visibilitychange', check);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isNative, settingsLoaded, exams, tasks, prefs]);
+  }, [isNative, settingsLoaded, exams, prefs]);
 }

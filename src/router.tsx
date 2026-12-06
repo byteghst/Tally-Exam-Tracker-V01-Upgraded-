@@ -5,9 +5,7 @@ import { Dashboard } from '@/pages/Dashboard';
 import { Exams } from '@/pages/Exams';
 import { ExamDetail } from '@/pages/ExamDetail';
 import { ExamConfigs } from '@/pages/ExamConfigs';
-import { Tasks } from '@/pages/Tasks';
 import { Deadlines } from '@/pages/Deadlines';
-import { Study } from '@/pages/Study';
 import { Calendar } from '@/pages/Calendar';
 import { Analytics } from '@/pages/Analytics';
 import { Settings } from '@/pages/Settings';
@@ -31,9 +29,12 @@ export const router = createBrowserRouter(
         { path: 'exams/monthly', element: <Exams /> },
         { path: 'exams/:id', element: <ExamDetail /> },
         { path: 'configs', element: <ExamConfigs /> },
-        { path: 'tasks', element: <Tasks /> },
+        // Removed features: old links and bookmarks land on the dashboard.
+        { path: 'tasks', element: <Navigate to="/dashboard" replace /> },
+        { path: 'tasks/*', element: <Navigate to="/dashboard" replace /> },
         { path: 'deadlines', element: <Deadlines /> },
-        { path: 'study', element: <Study /> },
+        { path: 'study', element: <Navigate to="/dashboard" replace /> },
+        { path: 'study/*', element: <Navigate to="/dashboard" replace /> },
         { path: 'calendar', element: <Calendar /> },
         { path: 'analytics', element: <Analytics /> },
         { path: 'settings', element: <Settings /> },

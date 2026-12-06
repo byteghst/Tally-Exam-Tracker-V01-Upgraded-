@@ -8,18 +8,15 @@ import { PageTransition } from './PageTransition';
 import { OfflineBanner } from './OfflineBanner';
 import { SyncIndicator } from './SyncIndicator';
 import { OnboardingOverlay } from '@/components/features/onboarding/OnboardingOverlay';
-import { ConfettiBurst } from '@/components/features/celebration/ConfettiBurst';
 import { UpdatePrompt } from '@/components/features/update/UpdatePrompt';
 import { QuotePopup } from '@/components/features/quotes/QuotePopup';
 import { TallyLoader } from '@/components/ui/TallyLoader';
 import { useAuthStore } from '@/store/authStore';
 import { useExamStore } from '@/store/examStore';
-import { useTaskStore } from '@/store/taskStore';
 import { useExamConfigStore } from '@/store/examConfigStore';
 import { useSettingsStore } from '@/store/settingsStore';
 import { useStudyStore } from '@/store/studyStore';
 import { useDeadlineStore } from '@/store/deadlineStore';
-import { useMilestoneCelebration } from '@/hooks/useMilestoneCelebration';
 import { useNotificationSync } from '@/hooks/useNotificationSync';
 import { usePushNotifications } from '@/hooks/usePushNotifications';
 import { useReconnectSync } from '@/hooks/useReconnectSync';
@@ -29,13 +26,11 @@ export function AppShell() {
   const { session, initializing, user } = useAuthStore();
 
   const examStore = useExamStore();
-  const taskStore = useTaskStore();
   const configStore = useExamConfigStore();
   const settingsStore = useSettingsStore();
   const studyStore = useStudyStore();
   const deadlineStore = useDeadlineStore();
 
-  const { celebrating, finishCelebrating } = useMilestoneCelebration();
   useNotificationSync();
   // Daily quote: keeps this device registered for the morning notification and shows a new quote once.
   usePushNotifications();
@@ -51,13 +46,11 @@ export function AppShell() {
     // Changes made offline in an earlier session are sent by the hydrate calls below.
     loadOutboxCount(user.id);
     examStore.hydrate();
-    taskStore.hydrate();
     configStore.hydrate();
     settingsStore.hydrate();
     deadlineStore.hydrate();
     studyStore.hydrate(user.id);
     examStore.subscribe();
-    taskStore.subscribe();
     configStore.subscribe();
     settingsStore.subscribe();
     deadlineStore.subscribe();
@@ -65,7 +58,6 @@ export function AppShell() {
 
     return () => {
       examStore.unsubscribe();
-      taskStore.unsubscribe();
       configStore.unsubscribe();
       settingsStore.unsubscribe();
       deadlineStore.unsubscribe();
@@ -106,7 +98,6 @@ export function AppShell() {
         <OnboardingOverlay />
         <UpdatePrompt />
         <QuotePopup />
-        {celebrating && <ConfettiBurst onDone={finishCelebrating} />}
       </div>
     </MotionConfig>
   );

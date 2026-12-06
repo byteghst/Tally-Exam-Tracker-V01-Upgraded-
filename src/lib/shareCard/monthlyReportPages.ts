@@ -1,12 +1,11 @@
 import type { MonthlyReport, ReportExam } from '@/lib/monthlyReport';
-import { toneColor } from '@/lib/palette';
-import type { ExamType, TaskPriority } from '@/types';
+import type { ExamType } from '@/types';
 
 /**
  * Paginated A4 layout of the monthly report.
  *
  * Content is laid out as blocks that flow down the page; a block that doesn't
- * fit moves to the next page, and long lists (exam results, study subjects)
+ * fit moves to the next page, and long lists (exam results)
  * continue across pages with their heading repeated. Nothing is truncated.
  * Each page is then drawn on its own canvas and packed into the PDF.
  */
@@ -58,8 +57,6 @@ const FONT_NUMERIC = "'Space Grotesk', 'Tiro Bangla', system-ui, sans-serif";
 const FONT_UI = "'Plus Jakarta Sans', 'Tiro Bangla', system-ui, sans-serif";
 
 const TYPE_LABEL: Record<ExamType, string> = { daily: 'Daily', weekly: 'Weekly', monthly: 'Monthly' };
-const PRIORITY_LABEL: Record<TaskPriority, string> = { high: 'High priority', medium: 'Medium priority', low: 'Low priority' };
-const PRIORITY_COLOR: Record<TaskPriority, string> = { high: COLOR.danger, medium: COLOR.warning, low: COLOR.success };
 
 type Ctx = CanvasRenderingContext2D;
 type Align = 'left' | 'right' | 'center';
@@ -123,38 +120,12 @@ function hline(ctx: Ctx, x1: number, x2: number, y: number, color: string = COLO
   ctx.stroke();
 }
 
-function bar(ctx: Ctx, x: number, y: number, w: number, h: number, fraction: number, color: string) {
-  roundRectPath(ctx, x, y, w, h, h / 2);
-  ctx.fillStyle = COLOR.track;
-  ctx.fill();
-  const f = Math.max(0, Math.min(1, fraction));
-  if (f > 0) {
-    roundRectPath(ctx, x, y, Math.max(h, w * f), h, h / 2);
-    ctx.fillStyle = color;
-    ctx.fill();
-  }
-}
-
-function duration(ms: number): string {
-  const totalMin = Math.round(ms / 60_000);
-  if (totalMin < 1) return ms > 0 ? '<1m' : '0m';
-  const h = Math.floor(totalMin / 60);
-  const m = totalMin % 60;
-  return h > 0 ? `${h}h ${m}m` : `${m}m`;
-}
-
 function num(n: number): string {
   return String(Number(n.toFixed(2)));
 }
 
 function shortDate(iso: string): string {
   return new Date(`${iso}T00:00:00`).toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
-}
-
-function ordinal(n: number): string {
-  const s = ['th', 'st', 'nd', 'rd'];
-  const v = n % 100;
-  return `${n}${s[(v - 20) % 10] || s[v] || s[0]}`;
 }
 
 function scoreColor(pct: number): string {
@@ -298,13 +269,11 @@ function kpi(
 
 const KPI_H = 156;
 const KPI_GAP = 18;
-const KPI_BLOCK_H = 3 * KPI_H + 2 * KPI_GAP;
+const KPI_BLOCK_H = 2 * KPI_H + KPI_GAP;
 
 function drawKpis(ctx: Ctx, r: MonthlyReport, y: number) {
   const w = (CONTENT_W - KPI_GAP) / 2;
   const e = r.exams;
-  const t = r.tasks;
-  const s = r.study;
 
   const changeText =
     e.change === null
@@ -315,15 +284,6 @@ function drawKpis(ctx: Ctx, r: MonthlyReport, y: number) {
         ? `Same as ${r.prevLabel}`
         : `${e.change > 0 ? '▲' : '▼'} ${num(Math.abs(e.change))} pts vs ${r.prevLabel}`;
   const changeColor = e.change === null || e.change === 0 ? COLOR.inkMuted : e.change > 0 ? COLOR.success : COLOR.danger;
-
-  const studyDelta = s.totalMs - s.previousTotalMs;
-  const sessionsText = `${s.sessions} session${s.sessions === 1 ? '' : 's'}`;
-  const studySub =
-    s.sessions === 0
-      ? 'No study time logged'
-      : s.previousTotalMs > 0
-        ? `${sessionsText} · ${studyDelta >= 0 ? '+' : '-'}${duration(Math.abs(studyDelta))} vs ${r.prevLabel}`
-        : sessionsText;
 
   const cells = [
     {
@@ -352,20 +312,6 @@ function drawKpis(ctx: Ctx, r: MonthlyReport, y: number) {
       value: e.lowest ? `${num(e.lowest.percentage)}%` : '—',
       color: COLOR.low,
       sub: e.lowest ? e.lowest.name : 'No scored exams',
-      subColor: COLOR.inkMuted
-    },
-    {
-      label: 'TASKS DONE',
-      value: t.total === 0 ? '—' : `${t.completed}/${t.total}`,
-      color: COLOR.ink,
-      sub: t.rate === null ? 'No tasks this month' : `${t.rate}% completed`,
-      subColor: COLOR.inkMuted
-    },
-    {
-      label: 'STUDY TIME',
-      value: s.totalMs === 0 ? '—' : duration(s.totalMs),
-      color: COLOR.accent,
-      sub: studySub,
       subColor: COLOR.inkMuted
     }
   ];
@@ -538,126 +484,6 @@ function addExamTable(flow: Flow, r: MonthlyReport) {
   });
 }
 
-// ---- tasks ----
-
-function addTasks(flow: Flow, r: MonthlyReport) {
-  const t = r.tasks;
-  flow.gap();
-  if (t.total === 0) {
-    flow.add(TITLE_H + EMPTY_H, (ctx, y) => emptyBlock(ctx, 'Tasks', y, `No tasks planned in ${r.label}.`));
-    return;
-  }
-  const rows = t.byPriority.filter((p) => p.total > 0);
-  const panelH = INNER + 96 + 22 + 34 + rows.length * 74 + INNER - 14;
-
-  flow.add(TITLE_H + panelH, (ctx, y) => {
-    sectionTitle(ctx, 'Tasks', y);
-    const top = y + TITLE_H;
-    panel(ctx, PAD, top, CONTENT_W, panelH);
-
-    put(ctx, String(t.completed), INNER_L, top + INNER + 62, `700 64px ${FONT_NUMERIC}`, COLOR.ink);
-    ctx.font = `700 64px ${FONT_NUMERIC}`;
-    const cw = ctx.measureText(String(t.completed)).width;
-    put(ctx, `of ${t.total} completed`, INNER_L + cw + 14, top + INNER + 60, `500 26px ${FONT_UI}`, COLOR.inkMuted);
-    put(ctx, `${t.rate}%`, INNER_R, top + INNER + 62, `700 48px ${FONT_NUMERIC}`, COLOR.accent, 'right');
-    bar(ctx, INNER_L, top + INNER + 96, INNER_R - INNER_L, 22, t.completed / t.total, COLOR.accent);
-
-    let ry = top + INNER + 96 + 22 + 34;
-    rows.forEach((p) => {
-      put(ctx, PRIORITY_LABEL[p.priority], INNER_L, ry + 20, `600 22px ${FONT_UI}`, COLOR.ink);
-      put(ctx, `${p.completed}/${p.total}`, INNER_R, ry + 20, `600 22px ${FONT_NUMERIC}`, COLOR.inkMuted, 'right');
-      bar(ctx, INNER_L, ry + 34, INNER_R - INNER_L, 12, p.completed / p.total, PRIORITY_COLOR[p.priority]);
-      ry += 74;
-    });
-  });
-}
-
-// ---- study time: overview chart, then every subject ----
-
-function addStudy(flow: Flow, r: MonthlyReport) {
-  const s = r.study;
-  flow.gap();
-  if (s.totalMs === 0) {
-    flow.add(TITLE_H + EMPTY_H, (ctx, y) => emptyBlock(ctx, 'Study time', y, `No study time logged in ${r.label}.`));
-    return;
-  }
-
-  const headH = 112;
-  const chartH = 250;
-  const panelH = INNER + headH + chartH + INNER - 10;
-
-  flow.add(TITLE_H + panelH, (ctx, y) => {
-    sectionTitle(ctx, 'Study time', y);
-    const top = y + TITLE_H;
-    panel(ctx, PAD, top, CONTENT_W, panelH);
-
-    put(ctx, duration(s.totalMs), INNER_L, top + INNER + 62, `700 64px ${FONT_NUMERIC}`, COLOR.accent);
-    put(
-      ctx,
-      `${s.sessions} session${s.sessions === 1 ? '' : 's'} · ${s.activeDays} active day${s.activeDays === 1 ? '' : 's'}`,
-      INNER_L,
-      top + INNER + 100,
-      `500 22px ${FONT_UI}`,
-      COLOR.inkMuted
-    );
-    if (s.longestDay) {
-      put(ctx, 'LONGEST DAY', INNER_R, top + INNER + 34, `600 17px ${FONT_UI}`, COLOR.inkFaint, 'right');
-      put(ctx, `${ordinal(s.longestDay.day)} · ${duration(s.longestDay.ms)}`, INNER_R, top + INNER + 68, `700 26px ${FONT_NUMERIC}`, COLOR.ink, 'right');
-    }
-
-    const cx0 = INNER_L + 50;
-    const cw = INNER_R - cx0;
-    const cy0 = top + INNER + headH + 12;
-    const ch = chartH - 12 - 56;
-    const maxHours = Math.max(1, Math.ceil(Math.max(...s.perDayMs) / 3_600_000));
-    const scaleMs = maxHours * 3_600_000;
-
-    for (const f of [0, 0.5, 1]) {
-      const yy = cy0 + ch - f * ch;
-      hline(ctx, cx0, INNER_R, yy);
-      put(ctx, f === 0 ? '0' : `${num(maxHours * f)}h`, cx0 - 12, yy, `500 18px ${FONT_UI}`, COLOR.inkFaint, 'right', 'middle');
-    }
-    const slot = cw / r.daysInMonth;
-    const bw = Math.max(4, slot - 5);
-    s.perDayMs.forEach((ms, i) => {
-      if (ms <= 0) return;
-      const bh = Math.max(6, (ms / scaleMs) * ch);
-      roundRectPath(ctx, cx0 + i * slot + (slot - bw) / 2, cy0 + ch - bh, bw, bh, Math.min(5, bw / 2));
-      ctx.fillStyle = COLOR.accent;
-      ctx.fill();
-    });
-    new Set([1, 5, 10, 15, 20, 25, r.daysInMonth]).forEach((d) => {
-      put(ctx, String(d), cx0 + (d - 1) * slot + slot / 2, cy0 + ch + 28, `500 18px ${FONT_UI}`, COLOR.inkFaint, 'center');
-    });
-    put(ctx, 'Day of month', cx0 + cw / 2, cy0 + ch + 52, `600 19px ${FONT_UI}`, COLOR.inkMuted, 'center');
-  });
-
-  const nameFont = `600 23px ${FONT_UI}`;
-  addRowList(flow, {
-    title: 'Study by subject',
-    continued: 'Study by subject (continued)',
-    rows: s.bySubject,
-    rowH: 80,
-    headerH: 0,
-    drawRow: (ctx, sub, y) => {
-      // subjects saved with the old blue/violet colours are shown in the new palette
-      const color = toneColor(sub.color);
-      ctx.beginPath();
-      ctx.arc(INNER_L + 8, y + 22, 8, 0, Math.PI * 2);
-      ctx.fillStyle = color;
-      ctx.fill();
-      put(ctx, fit(ctx, sub.name, nameFont, INNER_R - INNER_L - 270), INNER_L + 28, y + 22, nameFont, COLOR.ink, 'left', 'middle');
-      const share = Math.round((sub.ms / s.totalMs) * 100);
-      put(ctx, `${duration(sub.ms)} · ${share}%`, INNER_R, y + 22, `700 23px ${FONT_NUMERIC}`, COLOR.inkMuted, 'right', 'middle');
-      bar(ctx, INNER_L, y + 46, INNER_R - INNER_L, 14, sub.ms / s.bySubject[0].ms, color);
-    }
-  });
-}
-
-// ---------------------------------------------------------------------------
-// page furniture + public API
-// ---------------------------------------------------------------------------
-
 function drawRunningHeader(ctx: Ctx, r: MonthlyReport, logo: HTMLImageElement | null | undefined) {
   const midY = 56;
   if (logo) {
@@ -702,8 +528,6 @@ export function layoutMonthlyReport(
   flow.add(KPI_BLOCK_H, (ctx, y) => drawKpis(ctx, report, y));
   addExamChart(flow, report, measure);
   addExamTable(flow, report);
-  addTasks(flow, report);
-  addStudy(flow, report);
 
   const pageCount = flow.pages.length;
   const generated = new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });

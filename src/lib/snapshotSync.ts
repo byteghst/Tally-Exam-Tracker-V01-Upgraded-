@@ -1,10 +1,9 @@
 import { useAuthStore } from '@/store/authStore';
 import { normalizeExam, useExamStore } from '@/store/examStore';
-import { useTaskStore } from '@/store/taskStore';
 import { useExamConfigStore } from '@/store/examConfigStore';
 import { normalizeDeadline, useDeadlineStore, type Deadline } from '@/store/deadlineStore';
 import { readSnapshot, writeSnapshot, type SnapshotKey } from '@/lib/offlineCache';
-import type { Exam, ExamConfig, Task } from '@/types';
+import type { Exam, ExamConfig } from '@/types';
 
 /**
  * Puts the last saved copy of each list back into its store, so the first
@@ -14,9 +13,6 @@ import type { Exam, ExamConfig, Task } from '@/types';
 export function restoreSnapshots(userId: string): void {
   const exams = readSnapshot<Partial<Exam>>(userId, 'exams')?.map(normalizeExam);
   if (exams && !useExamStore.getState().loaded) useExamStore.setState({ exams, loaded: true });
-
-  const tasks = readSnapshot<Task>(userId, 'tasks');
-  if (tasks && !useTaskStore.getState().loaded) useTaskStore.setState({ tasks, loaded: true });
 
   const configs = readSnapshot<ExamConfig>(userId, 'configs');
   if (configs && !useExamConfigStore.getState().loaded) useExamConfigStore.setState({ configs, loaded: true });
@@ -50,9 +46,6 @@ export function startSnapshotPersistence(): void {
   useExamStore.subscribe((s, prev) => {
     if (s.loaded && s.exams !== prev.exams) save('exams', () => useExamStore.getState().exams);
   });
-  useTaskStore.subscribe((s, prev) => {
-    if (s.loaded && s.tasks !== prev.tasks) save('tasks', () => useTaskStore.getState().tasks);
-  });
   useExamConfigStore.subscribe((s, prev) => {
     if (s.loaded && s.configs !== prev.configs) save('configs', () => useExamConfigStore.getState().configs);
   });
@@ -63,7 +56,6 @@ export function startSnapshotPersistence(): void {
   useAuthStore.subscribe((s, prev) => {
     if (prev.user && !s.user) {
       useExamStore.setState({ exams: [], loaded: false });
-      useTaskStore.setState({ tasks: [], loaded: false });
       useExamConfigStore.setState({ configs: [], loaded: false });
       useDeadlineStore.setState({ deadlines: [], loaded: false });
     }

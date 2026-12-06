@@ -6,17 +6,13 @@ import { GlassCard } from '@/components/ui/GlassCard';
 import { Rise, Section, Stagger } from '@/components/motion/Reveal';
 import { CalendarGrid, type DayMarkers } from '@/components/features/calendar/CalendarGrid';
 import { DayAgenda } from '@/components/features/calendar/DayAgenda';
-import { TaskForm } from '@/components/features/tasks/TaskForm';
 import { useExamStore } from '@/store/examStore';
-import { useTaskStore } from '@/store/taskStore';
 import { useSettingsStore } from '@/store/settingsStore';
 import { getMonthGrid, formatMonthYear, addMonths, todayISO, formatDate, parseISODate } from '@/lib/dates';
 import { EASE_OUT } from '@/lib/motion';
-import type { Task } from '@/types';
 
 export function Calendar() {
   const { exams, hydrate: hydrateExams } = useExamStore();
-  const { tasks, hydrate: hydrateTasks, toggleComplete, toggleSubtask } = useTaskStore();
   const { settings } = useSettingsStore();
 
   const today = parseISODate(todayISO());
@@ -26,12 +22,9 @@ export function Calendar() {
   // -1 = went back, 1 = went forward: decides which way the month slides in
   const [direction, setDirection] = useState<1 | -1>(1);
 
-  const [editingTask, setEditingTask] = useState<Task | undefined>(undefined);
-
   useEffect(() => {
     hydrateExams();
-    hydrateTasks();
-  }, [hydrateExams, hydrateTasks]);
+  }, [hydrateExams]);
 
   const days = useMemo(
     () => getMonthGrid(year, month, settings.firstDayOfWeek),
@@ -40,16 +33,13 @@ export function Calendar() {
 
   const markersByDate = useMemo(() => {
     const map: Record<string, DayMarkers> = {};
-    function bump(date: string, key: keyof DayMarkers) {
-      if (!map[date]) map[date] = { examCount: 0, taskCount: 0 };
-      map[date][key]++;
-    }
-    for (const e of exams) bump(e.date, 'examCount');
-    for (const t of tasks) {
-      if (t.date) bump(t.date, 'taskCount');
+    for (const e of exams) {
+      if (!e.date) continue;
+      if (!map[e.date]) map[e.date] = { examCount: 0 };
+      map[e.date].examCount++;
     }
     return map;
-  }, [exams, tasks]);
+  }, [exams]);
 
   function goToMonth(delta: number) {
     setDirection(delta > 0 ? 1 : -1);
@@ -67,7 +57,6 @@ export function Calendar() {
   }
 
   const dayExams = exams.filter((e) => e.date === selectedDate);
-  const dayTasks = tasks.filter((t) => t.date === selectedDate);
 
   return (
     <Stagger className="space-y-8 py-8">
@@ -119,16 +108,8 @@ export function Calendar() {
       </Rise>
 
       <Section label={selectedDate === todayISO() ? 'Today' : formatDate(selectedDate)}>
-        <DayAgenda
-          exams={dayExams}
-          tasks={dayTasks}
-          onToggleTask={toggleComplete}
-          onToggleSubtask={toggleSubtask}
-          onEditTask={setEditingTask}
-        />
+        <DayAgenda exams={dayExams} />
       </Section>
-
-      <TaskForm open={!!editingTask} onClose={() => setEditingTask(undefined)} task={editingTask} />
     </Stagger>
   );
 }

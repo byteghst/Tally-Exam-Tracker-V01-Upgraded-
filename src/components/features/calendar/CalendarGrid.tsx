@@ -3,7 +3,6 @@ import { parseISODate, todayISO, formatDate } from '@/lib/dates';
 
 export interface DayMarkers {
   examCount: number;
-  taskCount: number;
 }
 
 interface CalendarGridProps {
@@ -64,10 +63,9 @@ export function CalendarGrid({
               aria-label={formatDate(date)}
             >
               <span className="font-numeric tabular-nums">{dayNum}</span>
-              {/* dot colours: exam = persimmon, task = forest (both turn white on the selected day) */}
+              {/* exam marker: persimmon, turns white on the selected day */}
               <span className="flex h-1.5 gap-1">
                 {markers && markers.examCount > 0 && <Dot color={isSelected ? 'bg-accent-on' : 'bg-accent'} />}
-                {markers && markers.taskCount > 0 && <Dot color={isSelected ? 'bg-accent-on/60' : 'bg-forest'} />}
               </span>
             </button>
           );

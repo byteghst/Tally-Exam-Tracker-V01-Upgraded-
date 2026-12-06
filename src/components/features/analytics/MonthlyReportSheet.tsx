@@ -7,8 +7,6 @@ import { Button } from '@/components/ui/Button';
 import { TallyLoader } from '@/components/ui/TallyLoader';
 import { useUIStore } from '@/store/uiStore';
 import { useExamStore } from '@/store/examStore';
-import { useTaskStore } from '@/store/taskStore';
-import { useStudyStore } from '@/store/studyStore';
 import { computeMonthlyReport, earliestReportMonth } from '@/lib/monthlyReport';
 import {
   layoutMonthlyReport,
@@ -46,9 +44,6 @@ function blobToBase64(blob: Blob): Promise<string> {
 
 export function MonthlyReportSheet({ open, onClose }: MonthlyReportSheetProps) {
   const exams = useExamStore((s) => s.exams);
-  const tasks = useTaskStore((s) => s.tasks);
-  const sessions = useStudyStore((s) => s.sessions);
-  const subjects = useStudyStore((s) => s.subjects);
   const pushToast = useUIStore((s) => s.pushToast);
 
   const today = new Date();
@@ -61,10 +56,10 @@ export function MonthlyReportSheet({ open, onClose }: MonthlyReportSheetProps) {
   const previewRefs = useRef<(HTMLCanvasElement | null)[]>([]);
   const logoRef = useRef<HTMLImageElement | null>(null);
 
-  const earliest = useMemo(() => earliestReportMonth(exams, tasks, sessions), [exams, tasks, sessions]);
+  const earliest = useMemo(() => earliestReportMonth(exams), [exams]);
   const report = useMemo(
-    () => computeMonthlyReport({ exams, tasks, sessions, subjects, year: cursor.year, month: cursor.month }),
-    [exams, tasks, sessions, subjects, cursor]
+    () => computeMonthlyReport({ exams, year: cursor.year, month: cursor.month }),
+    [exams, cursor]
   );
 
   const canPrev = monthIndex(cursor) > monthIndex(earliest);
@@ -235,7 +230,7 @@ export function MonthlyReportSheet({ open, onClose }: MonthlyReportSheetProps) {
 
         {report.isEmpty ? (
           <p className="rounded-control border border-border p-4 text-sm text-ink-muted">
-            Nothing recorded in {report.label} yet. Use the arrows to pick a month with exams, tasks or study time.
+            Nothing recorded in {report.label} yet. Use the arrows to pick a month with exam results.
           </p>
         ) : !layout ? (
           <div className="flex justify-center py-10">
@@ -244,7 +239,7 @@ export function MonthlyReportSheet({ open, onClose }: MonthlyReportSheetProps) {
         ) : (
           <>
             <p className="text-xs text-ink-faint">
-              A4 PDF · {layout.pageCount} page{layout.pageCount === 1 ? '' : 's'} · every exam and subject included
+              A4 PDF · {layout.pageCount} page{layout.pageCount === 1 ? '' : 's'} · every exam included
             </p>
             <div className="space-y-4">
               {Array.from({ length: layout.pageCount }, (_, i) => (

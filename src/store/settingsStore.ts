@@ -17,20 +17,33 @@ const DEFAULT_SETTINGS: AppSettings = {
   firstDayOfWeek: 0,
   scoringPrecision: 2,
   defaultExamType: 'daily',
-  defaultTaskPriority: 'medium',
-  notificationPrefs: { exams: true, tasks: true },
-  dashboardLayout: [
-    { id: 'todays-tasks', visible: true, order: 0, size: 'md' },
-    { id: 'upcoming-exam', visible: true, order: 1, size: 'md' }
-  ],
-  streaksEnabled: true,
+  notificationPrefs: { exams: true },
   onboardingCompleted: false,
-  showFocusNow: true,
-  showDailyMission: true,
-  celebratedMilestoneIds: [],
-  celebrationBaselineDone: false,
   notifiedReminderIds: []
 };
+
+/** Keys that older versions saved (tasks, study, dashboard widgets, milestones). Dropped whenever settings are read. */
+const LEGACY_SETTING_KEYS = [
+  'defaultTaskPriority',
+  'dashboardLayout',
+  'streaksEnabled',
+  'showFocusNow',
+  'showDailyMission',
+  'dailyMissionDismissedDate',
+  'celebratedMilestoneIds',
+  'celebrationBaselineDone'
+];
+
+/** Merges saved settings over the defaults, ignoring removed keys and the removed `tasks` notification flag. */
+function mergeSettings(saved: Partial<AppSettings> | null | undefined): AppSettings {
+  const clean: Record<string, unknown> = { ...(saved ?? {}) };
+  for (const k of LEGACY_SETTING_KEYS) delete clean[k];
+  const merged = { ...DEFAULT_SETTINGS, ...clean } as AppSettings;
+  const prefs: Record<string, unknown> = { ...DEFAULT_SETTINGS.notificationPrefs, ...(merged.notificationPrefs ?? {}) };
+  delete prefs.tasks;
+  merged.notificationPrefs = prefs as unknown as AppSettings['notificationPrefs'];
+  return merged;
+}
 
 // ---------------------------------------------------------------------------
 // Device copy of the settings.
@@ -54,7 +67,7 @@ function readCache(userId: string): CacheRecord | null {
     if (!raw) return null;
     const parsed = JSON.parse(raw) as Partial<CacheRecord> | null;
     if (!parsed || typeof parsed !== 'object' || !parsed.settings) return null;
-    return { settings: { ...DEFAULT_SETTINGS, ...parsed.settings }, dirty: parsed.dirty === true };
+    return { settings: mergeSettings(parsed.settings), dirty: parsed.dirty === true };
   } catch {
     return null;
   }
@@ -165,7 +178,7 @@ export const useSettingsStore = create<SettingsStore>((set, get) => {
       retryCount = 0;
 
       if (data?.data) {
-        const cloud: AppSettings = { ...DEFAULT_SETTINGS, ...(data.data as Partial<AppSettings>) };
+        const cloud: AppSettings = mergeSettings(data.data as Partial<AppSettings>);
         if (cached?.dirty) {
           // This phone has changes the account never received (e.g. made offline).
           // Keep them and send them up.
@@ -195,7 +208,7 @@ export const useSettingsStore = create<SettingsStore>((set, get) => {
           if (!userId || (incoming.user_id && incoming.user_id !== userId)) return;
           // Ignore the echo of our own save while newer local changes are still on their way.
           if (saveTimer !== null || savesInFlight > 0) return;
-          const next: AppSettings = { ...DEFAULT_SETTINGS, ...incoming.data };
+          const next: AppSettings = mergeSettings(incoming.data);
           set({ settings: next, loaded: true });
           writeCache(userId, next, false);
         })
@@ -231,10 +244,7 @@ export const useSettingsStore = create<SettingsStore>((set, get) => {
         ...DEFAULT_SETTINGS,
         userName: current.userName,
         onboardingCompleted: current.onboardingCompleted,
-        celebrationBaselineDone: current.celebrationBaselineDone,
-        celebratedMilestoneIds: current.celebratedMilestoneIds,
-        notifiedReminderIds: current.notifiedReminderIds,
-        dailyMissionDismissedDate: current.dailyMissionDismissedDate
+        notifiedReminderIds: current.notifiedReminderIds
       };
       saveSeq += 1;
       set({ settings: next });

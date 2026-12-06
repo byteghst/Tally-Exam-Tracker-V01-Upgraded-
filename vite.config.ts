@@ -36,7 +36,7 @@ export default defineConfig({
       manifest: {
         name: 'Tally',
         short_name: 'Tally',
-        description: 'Tally — a manual-first exam and task tracker, synced across your devices',
+        description: 'Tally — a manual-first exam tracker, synced across your devices',
         // Warm paper for the browser/app chrome, pure black (the logo tile) behind the icon on the launch screen.
         theme_color: '#F6F1E8',
         background_color: '#000000',

@@ -1,5 +1,5 @@
 /**
- * The share cards (deadline, task, exam trend, monthly report) draw on a canvas
+ * The share cards (deadline, exam trend, monthly report) draw on a canvas
  * with font names written before the font changes: 'Instrument Serif' for big
  * type, 'Plus Jakarta Sans' for text and 'Tiro Bangla' for Bengali. Rather than
  * touch every card, those names are registered here so the cards pick up the

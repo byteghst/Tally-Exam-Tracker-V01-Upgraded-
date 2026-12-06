@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { ChevronUp, ChevronDown, Bell, BellOff, LogOut, AlertTriangle, Quote, PenLine } from 'lucide-react';
+import { Bell, BellOff, LogOut, AlertTriangle, Quote, PenLine } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { Capacitor } from '@capacitor/core';
 import { clsx } from 'clsx';
@@ -7,7 +7,7 @@ import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
 import { Select } from '@/components/ui/Select';
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
-import { Switch, ToggleRow } from '@/components/ui/Switch';
+import { ToggleRow } from '@/components/ui/Switch';
 import { Rise, Section, Stagger } from '@/components/motion/Reveal';
 import { UpdateCard } from '@/components/features/update/UpdateCard';
 import { AccentPicker } from '@/components/features/settings/AccentPicker';
@@ -17,7 +17,6 @@ import { useUIStore } from '@/store/uiStore';
 import { useQuoteStore } from '@/store/quoteStore';
 import { checkIsAdmin } from '@/lib/quotes/api';
 import { disableQuotePush, enableQuotePush, isQuotePushEnabled, pushSupported } from '@/lib/push';
-import { normalizeLayout, WIDGET_LABELS } from '@/lib/dashboardWidgets';
 import {
   RESYNC_EVENT,
   requestNativeNotificationPermission,
@@ -197,21 +196,6 @@ export function Settings() {
     setTimeout(() => void refreshNative(), 1500);
   }
 
-  const widgetItems = normalizeLayout(settings.dashboardLayout);
-
-  function toggleWidget(id: string) {
-    const next = widgetItems.map((w) => (w.id === id ? { ...w, visible: !w.visible } : w));
-    updateSettings({ dashboardLayout: next });
-  }
-
-  function moveWidget(index: number, direction: -1 | 1) {
-    const targetIndex = index + direction;
-    if (targetIndex < 0 || targetIndex >= widgetItems.length) return;
-    const reordered = [...widgetItems];
-    [reordered[index], reordered[targetIndex]] = [reordered[targetIndex], reordered[index]];
-    updateSettings({ dashboardLayout: reordered.map((w, i) => ({ ...w, order: i })) });
-  }
-
   const prefs = settings.notificationPrefs;
 
   return (
@@ -224,7 +208,7 @@ export function Settings() {
       <Section label="Account" card>
         <p className="font-serif text-2xl italic leading-snug text-ink">{user?.email}</p>
         <p className="mt-2 text-sm text-ink-muted">
-          Your exams, tasks and configs sync to every device you sign in on.
+          Your exams and configs sync to every device you sign in on.
         </p>
         <Button variant="secondary" size="sm" className="mt-4" onClick={() => setSignOutConfirmOpen(true)}>
           <LogOut className="h-4 w-4" /> Sign out
@@ -264,24 +248,7 @@ export function Settings() {
       </Section>
 
       <Section label="Dashboard" card>
-        <div className="space-y-1.5">
-          <ToggleRow
-            label="Momentum tracker"
-            checked={settings.streaksEnabled}
-            onChange={(streaksEnabled) => updateSettings({ streaksEnabled })}
-          />
-          <ToggleRow
-            label="Daily Mission"
-            checked={settings.showDailyMission}
-            onChange={(showDailyMission) => updateSettings({ showDailyMission })}
-          />
-        </div>
-
-        <p className="mt-4 text-xs text-ink-faint">
-          The next-exam countdown always shows above the widgets below and can't be hidden or reordered.
-        </p>
-
-        <p className="eyebrow mt-6">Density</p>
+        <p className="eyebrow">Density</p>
         <div className="mt-3">
           <Choice
             options={DENSITY_OPTIONS}
@@ -289,32 +256,6 @@ export function Settings() {
             onChange={(density) => updateSettings({ density })}
           />
         </div>
-
-        <p className="eyebrow mt-6">Widgets</p>
-        <ul className="mt-3 space-y-1.5">
-          {widgetItems.map((w, i) => (
-            <li key={w.id} className="flex items-center gap-2 rounded-control bg-ink/[0.04] py-2.5 pl-4 pr-3">
-              <span className="min-w-0 flex-1 text-base text-ink">{WIDGET_LABELS[w.id]}</span>
-              <button
-                onClick={() => moveWidget(i, -1)}
-                disabled={i === 0}
-                aria-label={`Move ${WIDGET_LABELS[w.id]} up`}
-                className="rounded-full p-1.5 text-ink-muted hover:bg-ink/5 hover:text-ink disabled:opacity-30"
-              >
-                <ChevronUp size={16} />
-              </button>
-              <button
-                onClick={() => moveWidget(i, 1)}
-                disabled={i === widgetItems.length - 1}
-                aria-label={`Move ${WIDGET_LABELS[w.id]} down`}
-                className="rounded-full p-1.5 text-ink-muted hover:bg-ink/5 hover:text-ink disabled:opacity-30"
-              >
-                <ChevronDown size={16} />
-              </button>
-              <Switch checked={w.visible} onChange={() => toggleWidget(w.id)} label={`Show ${WIDGET_LABELS[w.id]}`} />
-            </li>
-          ))}
-        </ul>
       </Section>
 
       <Section label="Notifications" card>
@@ -374,11 +315,6 @@ export function Settings() {
                 onChange={(exams) => updateSettings({ notificationPrefs: { ...prefs, exams } })}
               />
               <ToggleRow
-                label="Task reminders"
-                checked={prefs.tasks}
-                onChange={(tasks) => updateSettings({ notificationPrefs: { ...prefs, tasks } })}
-              />
-              <ToggleRow
                 label="Evening-before exam heads-up"
                 hint="8:00 PM the night before each exam"
                 checked={prefs.examEveningBefore !== false}
@@ -386,7 +322,7 @@ export function Settings() {
               />
               <ToggleRow
                 label="Morning briefing"
-                hint="8:00 AM on days with an exam or tasks due"
+                hint="8:00 AM on days with an exam"
                 checked={prefs.morningBriefing !== false}
                 onChange={(morningBriefing) => updateSettings({ notificationPrefs: { ...prefs, morningBriefing } })}
               />
@@ -400,8 +336,8 @@ export function Settings() {
 
             <p className="mt-4 text-xs text-ink-faint">
               {isNative
-                ? 'The two automatic reminders above need no setup. You can also set a reminder time on any exam or task. Android delivers them even when Tally is closed.'
-                : "Set a reminder time on any exam or task. In a browser, this can only notify you while the tab or installed app is actually open — there's no way for a website to wake up on its own to fire a notification while fully closed."}
+                ? 'The two automatic reminders above need no setup. You can also set a reminder time on any exam. Android delivers them even when Tally is closed.'
+                : "Set a reminder time on any exam. In a browser, this can only notify you while the tab or installed app is actually open — there's no way for a website to wake up on its own to fire a notification while fully closed."}
             </p>
           </>
         )}
@@ -451,7 +387,7 @@ export function Settings() {
         onClose={() => setResetConfirmOpen(false)}
         onConfirm={resetSettings}
         title="Reset all settings?"
-        description="Theme, dashboard layout and preferences go back to default. Your name, exams, tasks and configs are kept."
+        description="Theme, dashboard layout and preferences go back to default. Your name, exams and configs are kept."
         confirmLabel="Reset"
       />
 
@@ -460,7 +396,7 @@ export function Settings() {
         onClose={() => setSignOutConfirmOpen(false)}
         onConfirm={signOut}
         title="Sign out?"
-        description="You'll need to sign in again to see your synced exams and tasks on this device."
+        description="You'll need to sign in again to see your synced exams on this device."
         confirmLabel="Sign out"
       />
     </Stagger>

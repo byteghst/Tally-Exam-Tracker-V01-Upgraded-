@@ -1,7 +1,7 @@
 import { daysBetween, parseISODate, todayISO } from '@/lib/dates';
 import { formatTime12 } from '@/lib/deadlineFormat';
 
-/** 4:5 portrait, the same shape as the task card. */
+/** 4:5 portrait. */
 export const DEADLINE_CARD_WIDTH = 1080;
 export const DEADLINE_CARD_HEIGHT = 1350;
 

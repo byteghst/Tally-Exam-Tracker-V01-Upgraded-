@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { FileSpreadsheet, ListChecks, SlidersHorizontal, CalendarDays, RefreshCw } from 'lucide-react';
+import { FileSpreadsheet, SlidersHorizontal, CalendarDays, RefreshCw } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { PopupFrame } from '@/components/ui/Popup';
 import { TallyMark } from '@/components/ui/TallyMark';
@@ -16,8 +16,7 @@ const HIGHLIGHTS = [
     title: 'Exams',
     body: 'Add an exam, pick a config, and just type in the result — the math is done for you.'
   },
-  { icon: ListChecks, title: 'Tasks', body: 'Plan study sessions, including ones that repeat on a schedule.' },
-  { icon: CalendarDays, title: 'Calendar', body: 'See every exam and task on one shared calendar.' },
+  { icon: CalendarDays, title: 'Calendar', body: 'See every exam on one shared calendar.' },
   { icon: RefreshCw, title: 'Synced', body: 'Everything you enter here shows up instantly on your other signed-in devices too.' }
 ];
 
@@ -54,7 +53,7 @@ export function OnboardingOverlay() {
           Welcome to Tally
         </h1>
         <p className="mt-3 text-sm text-ink-muted">
-          Your exams and tasks are entered manually and synced securely to your account.
+          Your exams are entered manually and synced securely to your account.
         </p>
 
         <ul className="mt-5 space-y-2">

@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react';
 import { TallyLoader } from '@/components/ui/TallyLoader';
 import { useExamStore } from '@/store/examStore';
-import { useTaskStore } from '@/store/taskStore';
 import { useExamConfigStore } from '@/store/examConfigStore';
 import { useSettingsStore } from '@/store/settingsStore';
 import { useStudyStore } from '@/store/studyStore';
@@ -17,7 +16,6 @@ const isLoading = (state: unknown) => Boolean((state as { loading?: boolean }).l
 export function SyncIndicator() {
   const busy = [
     useExamStore(isLoading),
-    useTaskStore(isLoading),
     useExamConfigStore(isLoading),
     useSettingsStore(isLoading),
     useStudyStore(isLoading),

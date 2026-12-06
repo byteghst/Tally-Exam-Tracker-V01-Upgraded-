@@ -1,15 +1,14 @@
 import { computeGreetingSummary } from '@/lib/greeting';
 import { Rise, SplitWords } from '@/components/motion/Reveal';
-import type { Exam, Task } from '@/types';
+import type { Exam } from '@/types';
 
 interface DashboardGreetingProps {
   userName?: string;
   exams: Exam[];
-  tasks: Task[];
 }
 
-export function DashboardGreeting({ userName, exams, tasks }: DashboardGreetingProps) {
-  const { timeGreeting, headline } = computeGreetingSummary({ exams, tasks });
+export function DashboardGreeting({ userName, exams }: DashboardGreetingProps) {
+  const { timeGreeting, headline } = computeGreetingSummary({ exams });
   const dateLine = new Date().toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'long' });
 
   return (

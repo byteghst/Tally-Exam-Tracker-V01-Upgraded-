@@ -17,7 +17,7 @@ export function OfflineBanner() {
       <p>
         {online
           ? `Syncing your offline changes. ${waiting}`
-          : `You’re offline. Showing your last saved data. Exam, task and deadline changes are saved on this device and sync when you reconnect. Exam configs need a connection.${
+          : `You’re offline. Showing your last saved data. Exam and deadline changes are saved on this device and sync when you reconnect. Exam configs need a connection.${
               pending > 0 ? ` ${waiting}` : ''
             }`}
       </p>

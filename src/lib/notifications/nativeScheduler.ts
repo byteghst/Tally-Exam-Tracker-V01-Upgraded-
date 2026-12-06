@@ -2,7 +2,7 @@ import { LocalNotifications } from '@capacitor/local-notifications';
 import { planNotifications, type PlannedNotification } from './scheduling';
 import type { NotificationChannelKind, PlannedPrayerNotification } from './prayerPlan';
 import { hashToInt32 } from './hash';
-import type { Exam, NotificationPrefs, Task } from '@/types';
+import type { Exam, NotificationPrefs } from '@/types';
 
 /** Channel every Tally reminder is posted to (high priority: sound + heads-up banner). */
 export const REMINDER_CHANNEL_ID = 'tally-reminders';
@@ -103,7 +103,7 @@ async function ensureChannels(): Promise<void> {
     {
       id: REMINDER_CHANNEL_ID,
       name: 'Reminders',
-      description: 'Exam and task reminders',
+      description: 'Exam reminders',
       importance: 4 as const,
       lightColor: ICON_COLOR
     },
@@ -148,11 +148,10 @@ function summarize(planned: PlannedNotification[]) {
 
 async function applySync(
   exams: Exam[],
-  tasks: Task[],
   prefs: NotificationPrefs,
   prayer: PlannedPrayerNotification[]
 ): Promise<void> {
-  const reminders: ScheduledEntry[] = planNotifications(exams, tasks, prefs).map((p) => ({
+  const reminders: ScheduledEntry[] = planNotifications(exams, prefs).map((p) => ({
     ...p,
     channel: 'reminders' as const
   }));
@@ -216,7 +215,7 @@ async function applySync(
 /**
  * Rebuilds the full set of scheduled reminders from current data. Calls are
  * queued and run one at a time so two quick edits can never interleave their
- * cancel/schedule steps. Only call this once exams, tasks and settings have
+ * cancel/schedule steps. Only call this once exams and settings have
  * finished loading — an empty list here means "nothing to remind", and the
  * old reminders will be cancelled.
  *
@@ -225,11 +224,10 @@ async function applySync(
  */
 export function syncNativeReminders(
   exams: Exam[],
-  tasks: Task[],
   prefs: NotificationPrefs,
   prayer: PlannedPrayerNotification[] = []
 ): Promise<void> {
-  const run = syncChain.then(() => applySync(exams, tasks, prefs, prayer));
+  const run = syncChain.then(() => applySync(exams, prefs, prayer));
   syncChain = run.catch(() => undefined);
   return run;
 }
