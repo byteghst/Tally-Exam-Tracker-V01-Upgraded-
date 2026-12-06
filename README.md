@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="design/banner.svg" alt="Tally. A manual-first exam, task and study tracker." width="100%" />
+<img src="design/banner.svg" alt="Tally. A manual-first exam tracker." width="100%" />
 
 <br />
 
@@ -27,9 +27,9 @@
 
 ## Overview
 
-Tally is an exam, task and study tracker that synchronises across the web and Android clients.
+Tally is an exam tracker that synchronises across the web and Android clients.
 
-All data is entered manually. Nothing is auto-graded, ranked or inferred. Derived views (Daily Mission, Momentum, Milestones, score extremes) are deterministic functions of the recorded data, with no AI involved.
+All data is entered manually. Nothing is auto-graded, ranked or inferred. Derived views (score trends, comparisons, score extremes) are deterministic functions of the recorded data, with no AI involved.
 
 ---
 
@@ -37,24 +37,22 @@ All data is entered manually. Nothing is auto-graded, ranked or inferred. Derive
 
 | Area | Description |
 |---|---|
-| **Dashboard** | Next-exam card with a live countdown to the start time, data-driven greeting, Daily Mission, seven-day Momentum, today's tasks and study time. Widgets are hideable and reorderable; comfortable and compact densities. |
+| **Dashboard** | Next-exam card with a live countdown to the start time, data-driven greeting, and comfortable and compact densities. |
 | **Exams** | Ledger filterable by daily, weekly and monthly. Create from a reusable config or manually, with a live score preview. The detail view compares against the previous exam of the same type. Upcoming exams display a live countdown. |
 | **Exam configs** | Scoring templates defining negative marking and the MCQ and written structure per exam type. |
-| **Tasks** | One-off and recurring (daily, weekdays, weekly, custom days) tasks with subtasks, priority, category, notes and reminders. |
 | **Deadlines** | Due dates with an optional time, priority and a live countdown. Each deadline can be exported as a shareable card. |
-| **Calendar** | Month grid with exam and task markers and a per-day agenda. |
-| **Study** | Per-subject timers with custom colours and pictures. Elapsed time is derived from stored timestamps, so timing continues with the screen off or the app closed. Sessions can also be logged manually with start and end times, labelled with user-managed tags (for example self study, class, practice), and edited afterwards. |
+| **Calendar** | Month grid with exam markers and a per-day agenda. |
 | **Prayer times** | Daily prayer windows and prohibited times by Bangladeshi district (Islamic Foundation Bangladesh method), a prayer tracker with streak, and start, ending and prohibited-time reminders. |
-| **Analytics** | Totals, averages and completion rate; exam score trend with highest and lowest results marked; task completion chart; milestones; downloadable monthly report; shareable score-trend image. |
-| **Settings** | Theme (light, dark, system), dashboard layout and density, notification preferences, account and update controls. |
+| **Analytics** | Totals and averages; exam score trend with highest and lowest results marked; downloadable monthly report; shareable score-trend image. |
+| **Settings** | Theme (light, dark, system), density, notification preferences, account and update controls. |
 | **Daily quote** | A morning push notification with a quote and an optional photo card. The card can be downloaded for 24 hours, after which only the quote and author remain. Quotes are scheduled and sent from an admin-only screen. |
 | **Reminders** | Native Android notifications that fire while the app is closed, with optional evening-before and morning briefings. |
-| **Offline use** | The app opens without a connection and shows the last known data. Changes to exams, tasks and deadlines made offline are queued on the device and synchronised in order when a connection returns. |
+| **Offline use** | The app opens without a connection and shows the last known data. Changes to exams and deadlines made offline are queued on the device and synchronised in order when a connection returns. |
 | **Updates** | In-app detection of newer builds with one-step installation. |
 
-**Data scope.** Exams, tasks, configs, deadlines, study subjects (with pictures) and sessions, and settings synchronise through Supabase. A running study timer exists on the device only until it is stopped and saved.
+**Data scope.** Exams, configs, deadlines and settings synchronise through Supabase.
 
-**Offline behaviour.** Exams, tasks, configs and deadlines are cached on the device after each successful read and cleared on sign-out. Study data and settings keep their own device copy. Offline edits are held in a local outbox, merged per row, and sent oldest first; a pending-changes banner shows what is waiting. A change the server rejects is dropped with a notice so it cannot block the rest of the queue.
+**Offline behaviour.** Exams, configs and deadlines are cached on the device after each successful read and cleared on sign-out. Settings keep their own device copy. Offline edits are held in a local outbox, merged per row, and sent oldest first; a pending-changes banner shows what is waiting. A change the server rejects is dropped with a notice so it cannot block the rest of the queue.
 
 ---
 
@@ -94,7 +92,7 @@ Colours, radii and shadow tones are CSS variables in `src/styles/globals.css`, e
 | Face | Use |
 |---|---|
 | Instrument Serif | Display type: greetings, countdowns, page and sheet titles |
-| Fraunces | Secondary headings, subject names, share and report images |
+| Fraunces | Secondary headings, share and report images |
 | Plus Jakarta Sans | Interface and body text |
 | Space Grotesk | Numerals: scores, timers, statistics |
 
@@ -135,10 +133,10 @@ src/
     ui/                  design-system primitives
     motion/              shared reveal and check animations
     layout/              app shell, bottom bar, sidebar, toasts
-    features/            exams, tasks, deadlines, configs, calendar, analytics, quotes, update
+    features/            exams, deadlines, configs, calendar, analytics, quotes, update
     widgets/             dashboard blocks and the prayer popup
   store/                 Zustand stores
-  lib/                   scoring, dates, countdown, momentum, milestones, prayer,
+  lib/                   scoring, dates, sorting, countdown, prayer,
                          notifications, push, daily quote, offline cache and outbox, report and
                          share-card rendering, update check
   hooks/                 theme, system bars, shared clock, notification and push sync
@@ -165,6 +163,15 @@ npm run android:sync         # build and sync into the Capacitor Android project
 ### Sorting convention
 
 Always use the helpers in `src/lib/sort.ts` (`compareText`, `compareNumber`, `compareDate`); never call `localeCompare` directly in a comparator. The helpers treat missing values as empty, so a briefly incomplete row can never crash a screen.
+
+### Removing tasks and study (one-time, destructive)
+
+Tasks and Study were removed from the app. Their database tables are dropped by
+`supabase/migrations/20261206000000_remove_tasks_and_study.sql`, which is **not** applied automatically.
+
+1. Back up first: Supabase Dashboard → Database → Backups (or `pg_dump`), and export the `tasks`, `study_*` tables if you want a copy.
+2. Delete the `subject-images` bucket in Dashboard → Storage (empty it, then delete it).
+3. Run the migration: paste the file into Dashboard → SQL Editor, or run `supabase db push`.
 
 ### Environment
 
@@ -216,7 +223,7 @@ Retain an offline backup of the keystore. If it is lost, installed copies can no
 
 ## Notifications
 
-Reminders can be set on exams and tasks, with prayer reminders configured in the prayer popup. On Android these are scheduled as local notifications and are delivered while the app is closed. In a browser, notifications are shown through the service worker and fire only while the tab or installed web app is open; this is a platform limitation. The daily quote is the one remote notification; see below.
+Reminders can be set on exams, with prayer reminders configured in the prayer popup. On Android these are scheduled as local notifications and are delivered while the app is closed. In a browser, notifications are shown through the service worker and fire only while the tab or installed web app is open; this is a platform limitation. The daily quote is the one remote notification; see below.
 
 ---
 
