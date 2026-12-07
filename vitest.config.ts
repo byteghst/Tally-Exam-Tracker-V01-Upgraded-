@@ -8,6 +8,8 @@ export default defineConfig({
     }
   },
   test: {
-    environment: 'node'
+    environment: 'node',
+    // the Material colour library ships extensionless ESM imports; let Vite resolve them
+    server: { deps: { inline: [/@material\/material-color-utilities/] } }
   }
 });

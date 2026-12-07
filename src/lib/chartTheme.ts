@@ -13,6 +13,13 @@ export interface ChartColors {
   faint: string;
   border: string;
   surface: string;
+  secondary: string;
+  tertiary: string;
+  primaryContainer: string;
+  secondaryContainer: string;
+  tertiaryContainer: string;
+  outlineVariant: string;
+  container: string;
 }
 
 function read(): ChartColors {
@@ -28,7 +35,14 @@ function read(): ChartColors {
     muted: rgb('--ink-muted'),
     faint: rgb('--ink-faint'),
     border: rgb('--border'),
-    surface: rgb('--surface-raised')
+    surface: rgb('--surface-raised'),
+    secondary: rgb('--secondary'),
+    tertiary: rgb('--tertiary'),
+    primaryContainer: rgb('--accent-soft'),
+    secondaryContainer: rgb('--secondary-container'),
+    tertiaryContainer: rgb('--tertiary-container'),
+    outlineVariant: rgb('--outline-variant'),
+    container: rgb('--sc-high')
   };
 }
 

@@ -1,11 +1,8 @@
 /**
- * Colour helpers, and the fixed accent.
- *
- * The custom accent feature has been removed: the app has one muted clay
- * accent, defined in globals.css. This module keeps the small colour utilities
- * that canvas drawings (share cards, the PDF report) rely on. `getAccent()` is
- * always null, and `initAccent()` clears anything a previous version saved so
- * nobody is left with a stale custom colour.
+ * Colour helpers for canvas drawings (share cards, the PDF report). The app's
+ * colours come from the Material 3 theme engine (lib/theme); drawings read the
+ * live primary from the CSS variables through `cardAccent`. `getAccent()` is
+ * always null, and `initAccent()` clears anything an older version saved.
  */
 
 export type Rgb = [number, number, number];
@@ -86,10 +83,19 @@ export interface CardAccent {
   soft: string;
 }
 
-/** Accent colours for canvas drawings. Always the fixed muted clay. */
+/** Accent colours for canvas drawings: the live Material primary (falls back to the built-in colour). */
 export function cardAccent(mode: AccentMode, _bgHex: string, defaults: { soft: string }): CardAccent {
-  const base = mode === 'light' ? DEFAULT_ACCENT_LIGHT : DEFAULT_ACCENT_DARK;
+  const base = cssPrimaryHex() ?? (mode === 'light' ? DEFAULT_ACCENT_LIGHT : DEFAULT_ACCENT_DARK);
   return { accent: base, ink: base, soft: defaults.soft };
+}
+
+/** The current primary colour as #RRGGBB, read from the live theme variables. */
+function cssPrimaryHex(): string | null {
+  if (typeof document === 'undefined') return null;
+  const raw = getComputedStyle(document.documentElement).getPropertyValue('--accent').trim();
+  const parts = raw.split(/\s+/).map(Number);
+  if (parts.length !== 3 || parts.some((n) => Number.isNaN(n))) return null;
+  return rgbToHex(parts as Rgb);
 }
 
 /** "rgba(r,g,b,a)" from a #RRGGBB colour. */
@@ -103,8 +109,9 @@ export function getAccent(): string | null {
   return null;
 }
 
-export function subscribeAccent(_listener: () => void): () => void {
-  return () => {};
+export function subscribeAccent(listener: () => void): () => void {
+  window.addEventListener(ACCENT_EVENT, listener);
+  return () => window.removeEventListener(ACCENT_EVENT, listener);
 }
 
 /** Kept so older callers compile; does nothing. */
@@ -115,7 +122,7 @@ export function resetAccent(): void {}
 
 export function getEffectiveAccentHex(): string {
   if (typeof document === 'undefined') return DEFAULT_ACCENT_LIGHT;
-  return document.documentElement.classList.contains('dark') ? DEFAULT_ACCENT_DARK : DEFAULT_ACCENT_LIGHT;
+  return cssPrimaryHex() ?? (document.documentElement.classList.contains('dark') ? DEFAULT_ACCENT_DARK : DEFAULT_ACCENT_LIGHT);
 }
 
 /** Call once at startup: wipes a custom accent saved by an earlier version. */

@@ -68,6 +68,7 @@ export interface Exam extends BaseEntity {
 export type ThemeMode = 'light' | 'dark' | 'system';
 export type AnimationLevel = 'full' | 'reduced' | 'none';
 export type DensityLevel = 'comfortable' | 'compact';
+export type { SchemeStyle, ContrastChoice, ShapeStyle, TextScale } from '@/lib/theme/palettes';
 
 export interface NotificationPrefs {
   exams: boolean;
@@ -83,6 +84,16 @@ export interface NotificationPrefs {
 
 export interface AppSettings {
   theme: ThemeMode;
+  /** Material palette id (see lib/theme/palettes) or 'custom'. */
+  palette?: string;
+  /** #RRGGBB seed used when palette is 'custom'. */
+  customSeed?: string;
+  schemeStyle?: import('@/lib/theme/palettes').SchemeStyle;
+  contrast?: import('@/lib/theme/palettes').ContrastChoice;
+  shapeStyle?: import('@/lib/theme/palettes').ShapeStyle;
+  textScale?: import('@/lib/theme/palettes').TextScale;
+  /** True-black surfaces in dark theme. */
+  amoled?: boolean;
   accentColor: string;
   glassIntensity: number; // 0-100
   blurIntensity: number; // 0-100
