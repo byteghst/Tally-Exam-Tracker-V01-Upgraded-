@@ -35,15 +35,32 @@ function toResult(exam: Exam): Result | null {
   return { exam, score: r.finalScore, total: r.totalMarks, percentage: r.percentage };
 }
 
-function Stat({ label, value, suffix }: { label: string; value: string; suffix?: string }) {
+// Three stat tiles, three palette roles: the Expressive scheme gives each its own hue.
+const STAT_TONES = {
+  accent: 'bg-accent-soft text-accent-on-soft',
+  secondary: 'bg-secondary-container text-secondary-on-container',
+  tertiary: 'bg-tertiary-container text-tertiary-on-container'
+};
+
+function Stat({
+  label,
+  value,
+  suffix,
+  tone
+}: {
+  label: string;
+  value: string;
+  suffix?: string;
+  tone: keyof typeof STAT_TONES;
+}) {
   return (
-    <GlassCard className="p-4">
-      <p className="eyebrow">{label}</p>
-      <p className="mt-3 font-serif text-4xl leading-none tracking-tight text-ink">
+    <div className={`rounded-[24px] p-4 ${STAT_TONES[tone]}`}>
+      <p className="text-label-md opacity-80">{label}</p>
+      <p className="mt-3 font-serif text-headline-lg">
         {value}
-        {suffix && <span className="ml-0.5 text-xl text-ink-muted">{suffix}</span>}
+        {suffix && <span className="ml-0.5 text-title-md opacity-70">{suffix}</span>}
       </p>
-    </GlassCard>
+    </div>
   );
 }
 
@@ -71,9 +88,9 @@ export function DashboardOverview({ exams, onAddExam }: Props) {
     <>
       <Rise>
         <div className="grid grid-cols-3 gap-3">
-          <Stat label="Upcoming" value={String(upcoming)} />
-          <Stat label="Average" value={avg === null ? '–' : String(avg)} suffix={avg === null ? undefined : '%'} />
-          <Stat label="Best" value={best === null ? '–' : String(best)} suffix={best === null ? undefined : '%'} />
+          <Stat tone="accent" label="Upcoming" value={String(upcoming)} />
+          <Stat tone="secondary" label="Average" value={avg === null ? '–' : String(avg)} suffix={avg === null ? undefined : '%'} />
+          <Stat tone="tertiary" label="Best" value={best === null ? '–' : String(best)} suffix={best === null ? undefined : '%'} />
         </div>
       </Rise>
 
@@ -86,17 +103,17 @@ export function DashboardOverview({ exams, onAddExam }: Props) {
         </div>
         {recent.length === 0 ? (
           <GlassCard className="p-5">
-            <p className="font-serif text-3xl leading-tight text-ink">No results yet.</p>
+            <p className="font-serif text-headline-md text-ink">No results yet.</p>
             <p className="mt-2 text-sm text-ink-muted">Record a score on an exam and it will appear here.</p>
           </GlassCard>
         ) : (
           <GlassCard className="p-2">
-            <ul>
+            <ul className="space-y-0.5">
               {recent.map((r) => (
                 <li key={r.exam.id}>
                   <Link
                     to={`/exams/${r.exam.id}`}
-                    className="block rounded-control px-3 py-3 transition-colors hover:bg-ink/[0.04] active:bg-ink/[0.06]"
+                    className="state-layer block rounded-[22px] px-4 py-3.5"
                   >
                     <div className="flex items-baseline justify-between gap-3">
                       <p className="min-w-0 truncate text-sm font-semibold text-ink">{r.exam.name}</p>
@@ -106,7 +123,7 @@ export function DashboardOverview({ exams, onAddExam }: Props) {
                       </p>
                     </div>
                     <div className="mt-2 flex items-center gap-3">
-                      <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-ink/[0.07]">
+                      <div className="h-2 flex-1 overflow-hidden rounded-full bg-secondary-container">
                         <div
                           className="h-full rounded-full bg-accent"
                           style={{ width: `${Math.max(0, Math.min(100, r.percentage ?? 0))}%` }}
@@ -128,7 +145,7 @@ export function DashboardOverview({ exams, onAddExam }: Props) {
           <button
             type="button"
             onClick={onAddExam}
-            className="flex h-14 items-center justify-center gap-2 rounded-control bg-ink text-sm font-semibold text-surface transition-transform duration-150 active:scale-[0.97]"
+            className="morph state-layer flex h-14 items-center justify-center gap-2 rounded-[28px] bg-accent text-title-sm text-accent-on active:scale-[0.97] active:rounded-[14px]"
           >
             <Plus size={18} /> Add exam
           </button>
@@ -136,9 +153,9 @@ export function DashboardOverview({ exams, onAddExam }: Props) {
             <Link
               key={to}
               to={to}
-              className="flex h-14 items-center justify-center gap-2 rounded-control bg-ink/[0.07] text-sm font-semibold text-ink transition-transform duration-150 active:scale-[0.97]"
+              className="morph state-layer flex h-14 items-center justify-center gap-2 rounded-[28px] bg-secondary-container text-title-sm text-secondary-on-container active:scale-[0.97] active:rounded-[14px]"
             >
-              <Icon size={18} className="text-ink-muted" /> {label}
+              <Icon size={18} /> {label}
             </Link>
           ))}
         </div>

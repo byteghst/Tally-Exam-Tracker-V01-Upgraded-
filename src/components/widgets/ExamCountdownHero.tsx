@@ -34,9 +34,9 @@ export function ExamCountdownHero({ exam, onAddExam }: ExamCountdownHeroProps) {
   if (!exam) {
     return (
       <Rise>
-        <GlassCard className="p-5">
+        <GlassCard className="p-6">
           <p className="eyebrow">Next exam</p>
-          <p className="mt-5 font-serif text-5xl leading-none tracking-tight text-ink">Nothing ahead.</p>
+          <p className="mt-5 font-serif text-display-sm text-ink">Nothing ahead.</p>
           <p className="mt-3 max-w-xs text-ink-muted">Exams you add will show up here with a live countdown.</p>
           <Button size="sm" variant="secondary" className="mt-5" onClick={onAddExam}>
             Add exam
@@ -51,26 +51,37 @@ export function ExamCountdownHero({ exam, onAddExam }: ExamCountdownHeroProps) {
 
   return (
     <Rise>
-      <GlassCard className="p-5">
-        <div className="flex items-center justify-between">
-          <p className="eyebrow">Next exam</p>
-          <span className="rounded-full bg-ink/[0.06] px-3 py-1 text-[0.68rem] font-semibold uppercase tracking-[0.14em] text-ink-muted">
+      <GlassCard accented className="relative overflow-hidden p-6">
+        {/* soft colour blobs: shapes from the tertiary and secondary containers, drifting slowly */}
+        <span
+          aria-hidden
+          className="pointer-events-none absolute -right-16 -top-20 h-56 w-56 rounded-[42%_58%_55%_45%] bg-tertiary-container opacity-80"
+          style={{ animation: 'blob-drift 14s ease-in-out infinite' }}
+        />
+        <span
+          aria-hidden
+          className="pointer-events-none absolute -bottom-24 -left-12 h-52 w-52 rounded-[55%_45%_40%_60%] bg-secondary-container opacity-70"
+          style={{ animation: 'blob-drift 18s ease-in-out infinite reverse' }}
+        />
+        <div className="relative flex items-center justify-between">
+          <p className="text-label-lg">Next exam</p>
+          <span className="rounded-lg bg-surface/70 px-3 py-1.5 text-label-md capitalize text-ink">
             {exam.type}
           </span>
         </div>
 
-        <div className="mt-4 overflow-hidden pb-2">
+        <div className="relative mt-4 overflow-hidden pb-2">
           <motion.p
             variants={maskUp}
-            className="font-serif text-[clamp(6.5rem,38vw,11rem)] leading-[0.82] tracking-tight text-ink"
+            className="font-serif text-[clamp(6.5rem,38vw,11rem)] font-bold leading-[0.82] tracking-tight text-accent"
           >
             {animatedDays}
           </motion.p>
         </div>
 
-        <div className="mt-3 flex items-center gap-2">
-          {days === 0 && <span className="h-2 w-2 animate-pulse rounded-full bg-accent" />}
-          <p className="eyebrow !text-ink-muted">{label}</p>
+        <div className="relative mt-3 flex items-center gap-2">
+          {days === 0 && <span className="h-2.5 w-2.5 animate-pulse rounded-full bg-accent" />}
+          <p className="text-title-md">{label}</p>
         </div>
 
         {/* Live clock to the exact start time, when the exam has one. */}
@@ -80,22 +91,22 @@ export function ExamCountdownHero({ exam, onAddExam }: ExamCountdownHeroProps) {
             variant="block"
             pastLabel="Started"
             pastSuffix=" ago"
-            className="mt-5"
+            className="relative mt-5"
           />
         )}
 
-        <p className="mt-5 font-serif text-3xl italic leading-tight text-ink">{exam.name}</p>
-        <p className="mt-1 text-sm text-ink-muted">
+        <p className="relative mt-5 font-serif text-headline-md">{exam.name}</p>
+        <p className="relative mt-1 text-sm opacity-75">
           {formatDate(exam.date)}
           {exam.startTime ? ` · ${formatTime12(exam.startTime)}` : ''}
         </p>
 
-        {hasScore && <p className="mt-3 text-xs text-ink-faint">A result is already recorded for this exam.</p>}
+        {hasScore && <p className="relative mt-3 text-xs opacity-70">A result is already recorded for this exam.</p>}
 
         {/* A real button: solid accent fill, full width, easy to hit with a thumb. */}
         <Link
           to={`/exams/${exam.id}`}
-          className="group mt-6 inline-flex h-12 w-full items-center justify-center gap-2 rounded-control bg-accent text-base font-semibold text-accent-on transition-[transform,background-color] duration-150 hover:bg-accent-hover active:scale-[0.98] active:bg-accent-pressed"
+          className="morph state-layer group relative mt-6 inline-flex h-14 w-full items-center justify-center gap-2 rounded-[28px] bg-accent text-title-md text-accent-on active:scale-[0.98] active:rounded-[14px]"
         >
           Open exam
           <ArrowRight size={18} className="transition-transform duration-300 group-hover:translate-x-1" />

@@ -1,0 +1,19 @@
+/* Older screens still use Tailwind's big text sizes for headlines. They follow
+   the Material Expressive headline scale so titles fit beside the new font.
+   Loaded after globals.css, so these win over the stock sizes. */
+.text-6xl {
+  font-size: 2.8125rem;
+  line-height: 1.08;
+}
+.text-5xl {
+  font-size: 2.25rem;
+  line-height: 1.12;
+}
+.text-4xl {
+  font-size: 2rem;
+  line-height: 1.15;
+}
+.text-3xl {
+  font-size: 1.75rem;
+  line-height: 1.2;
+}

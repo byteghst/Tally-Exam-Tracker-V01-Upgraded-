@@ -35,7 +35,7 @@ export function CalendarGrid({
     <div>
       <div className="grid grid-cols-7 pb-2">
         {labels.map((label, i) => (
-          <div key={`${label}-${i}`} className="eyebrow text-center">
+          <div key={`${label}-${i}`} className="eyebrow text-center !text-label-md">
             {label}
           </div>
         ))}
@@ -53,19 +53,19 @@ export function CalendarGrid({
               key={date}
               onClick={() => onSelectDate(date)}
               className={clsx(
-                'relative flex aspect-square flex-col items-center justify-center gap-1 rounded-control text-base transition-colors duration-200',
+                'state-layer relative flex aspect-square flex-col items-center justify-center gap-1 rounded-full text-title-sm transition-[background-color,color,transform] duration-300 ease-spatial active:scale-90',
                 !inMonth && !isSelected && 'text-ink-faint/40',
-                inMonth && !isSelected && !isToday && 'text-ink hover:bg-ink/5',
-                isToday && !isSelected && 'bg-accent-soft font-bold text-accent',
+                inMonth && !isSelected && !isToday && 'text-ink',
+                isToday && !isSelected && 'border-2 border-accent font-bold text-accent',
                 isSelected && 'bg-accent text-accent-on'
               )}
               aria-current={isToday ? 'date' : undefined}
               aria-label={formatDate(date)}
             >
               <span className="font-numeric tabular-nums">{dayNum}</span>
-              {/* exam marker: persimmon, turns white on the selected day */}
+              {/* exam marker: tertiary, turns white on the selected day */}
               <span className="flex h-1.5 gap-1">
-                {markers && markers.examCount > 0 && <Dot color={isSelected ? 'bg-accent-on' : 'bg-accent'} />}
+                {markers && markers.examCount > 0 && <Dot color={isSelected ? 'bg-accent-on' : 'bg-tertiary'} />}
               </span>
             </button>
           );

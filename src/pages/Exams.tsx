@@ -1,9 +1,10 @@
 import { useEffect, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { ChevronRight, Plus } from 'lucide-react';
+import { Check, ChevronRight, Plus } from 'lucide-react';
 import { clsx } from 'clsx';
 import { Button } from '@/components/ui/Button';
+import { Fab } from '@/components/ui/Fab';
 import { GlassCard } from '@/components/ui/GlassCard';
 import { LiveCountdown } from '@/components/ui/LiveCountdown';
 import { PageLoader } from '@/components/ui/PageLoader';
@@ -49,20 +50,20 @@ function NextExamBanner({ exam }: { exam: Exam }) {
   return (
     <Rise>
       <Link to={`/exams/${exam.id}`} className="block">
-        <GlassCard interactive className="p-5">
+        <GlassCard interactive accented className="overflow-hidden p-6">
           <div className="flex items-center justify-between">
-            <p className="eyebrow">Next exam</p>
-            <p className="eyebrow">{exam.type}</p>
+            <p className="text-label-lg">Next exam</p>
+            <p className="rounded-lg bg-surface/60 px-2.5 py-1 text-label-md capitalize">{exam.type}</p>
           </div>
-          <p className="mt-2 truncate font-serif text-3xl leading-tight tracking-tight text-ink">{exam.name}</p>
-          <p className="mt-1 text-sm text-ink-muted">
+          <p className="mt-2 truncate font-serif text-headline-md text-ink">{exam.name}</p>
+          <p className="mt-1 text-sm opacity-75">
             {formatDate(exam.date)}
             {exam.startTime ? ` · ${formatTime12(exam.startTime)}` : ''}
           </p>
           {target !== null ? (
             <LiveCountdown target={target} variant="block" pastLabel="Started" pastSuffix=" ago" className="mt-4" />
           ) : (
-            <p className="mt-4 font-serif text-3xl leading-none text-ink">{describeCountdown(exam.date)}</p>
+            <p className="mt-4 font-serif text-headline-md text-ink">{describeCountdown(exam.date)}</p>
           )}
         </GlassCard>
       </Link>
@@ -97,11 +98,8 @@ export function Exams() {
       <Rise as="header" className="flex items-end justify-between gap-4">
         <div>
           <p className="eyebrow">Records</p>
-          <h1 className="mt-3 font-serif text-6xl leading-[0.9] tracking-tight text-ink">Exams</h1>
+          <h1 className="mt-3 font-serif text-display-md text-ink">Exams</h1>
         </div>
-        <Button size="sm" onClick={() => setFormOpen(true)}>
-          <Plus className="h-4 w-4" /> Add exam
-        </Button>
       </Rise>
 
       {nextExam && <NextExamBanner exam={nextExam} />}
@@ -114,17 +112,18 @@ export function Exams() {
               key={f.value}
               onClick={() => setFilter(f.value)}
               className={clsx(
-                'relative shrink-0 rounded-full px-4 py-2 text-sm font-semibold transition-colors duration-200',
-                active ? 'text-accent-on' : 'bg-ink/[0.05] text-ink-muted hover:text-ink'
+                'state-layer relative flex shrink-0 items-center gap-1.5 rounded-xl px-4 py-2.5 text-label-lg transition-colors duration-300',
+                active ? 'text-secondary-on-container' : 'bg-surface-container-high text-ink-muted hover:text-ink'
               )}
             >
               {active && (
                 <motion.span
                   layoutId="exam-filter"
                   transition={spring}
-                  className="absolute inset-0 rounded-full bg-accent"
+                  className="absolute inset-0 rounded-xl bg-secondary-container"
                 />
               )}
+              {active && <Check size={15} strokeWidth={3} className="relative" />}
               <span className="relative">
                 {f.label}
                 <span className="ml-1.5 font-numeric text-xs tabular-nums opacity-70">{countOf(f.value)}</span>
@@ -139,7 +138,7 @@ export function Exams() {
           <PageLoader label="Loading exams" />
         ) : (
           <Rise>
-            <p className="font-serif text-5xl leading-none tracking-tight text-ink">No exams yet.</p>
+            <p className="font-serif text-display-sm text-ink">No exams yet.</p>
             <p className="mt-3 max-w-xs text-ink-muted">Your exam history will appear here once you add your first exam.</p>
             <Button className="mt-5" onClick={() => setFormOpen(true)}>
               <Plus className="h-4 w-4" /> Add your first exam
@@ -147,7 +146,7 @@ export function Exams() {
           </Rise>
         )
       ) : (
-        <ul className="space-y-2.5">
+        <ul className="space-y-3">
           {filtered.map((exam) => {
             const score = calculateScore({
               mcqCount: exam.mcqCount,
@@ -167,15 +166,15 @@ export function Exams() {
               <Rise as="li" key={exam.id}>
                 <Link
                   to={`/exams/${exam.id}`}
-                  className="group flex items-center gap-4 rounded-card bg-surface-raised px-4 py-3.5 shadow-soft transition-shadow duration-200 hover:shadow-raise"
+                  className="group state-layer flex items-center gap-4 rounded-card bg-surface-container-high px-5 py-4 transition-transform duration-300 ease-spatial active:scale-[0.98]"
                 >
-                  <div className="w-12 shrink-0 text-center">
-                    <p className="font-serif text-3xl leading-none text-ink">{date.getDate()}</p>
-                    <p className="eyebrow mt-1">{date.toLocaleDateString(undefined, { month: 'short' })}</p>
+                  <div className="grid h-14 w-14 shrink-0 place-items-center rounded-[18px] bg-tertiary-container text-center text-tertiary-on-container">
+                    <p className="font-serif text-title-lg leading-none">{date.getDate()}</p>
+                    <p className="-mt-3 text-label-sm uppercase">{date.toLocaleDateString(undefined, { month: 'short' })}</p>
                   </div>
 
                   <div className="min-w-0 flex-1">
-                    <p className="truncate text-base font-medium text-ink">{exam.name}</p>
+                    <p className="truncate text-title-md text-ink">{exam.name}</p>
                     <p className="mt-0.5 flex items-center gap-1.5 text-xs capitalize text-ink-muted">
                       <span className={clsx('h-2 w-2 rounded-full', TYPE_DOT[exam.type])} />
                       {exam.type}
@@ -196,7 +195,7 @@ export function Exams() {
 
                   {completed && (
                     <div className="text-right">
-                      <p className="font-serif text-3xl leading-none tracking-tight text-ink">
+                      <p className="font-serif text-headline-md text-ink">
                         {score.percentage !== null ? `${Math.round(score.percentage)}%` : '—'}
                       </p>
                       <p className="mt-1 font-numeric text-xs tabular-nums text-ink-muted">
@@ -216,6 +215,8 @@ export function Exams() {
           })}
         </ul>
       )}
+
+      <Fab icon={<Plus size={24} />} label="Add exam" onClick={() => setFormOpen(true)} />
 
       <ExamForm open={formOpen} onClose={() => setFormOpen(false)} defaultType={addDefaultType} />
     </Stagger>

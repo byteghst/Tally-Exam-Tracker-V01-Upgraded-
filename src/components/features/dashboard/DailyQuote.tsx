@@ -33,9 +33,10 @@ function sizeFor(text: string): string {
 }
 
 /**
- * Quote of the day, front and centre on the dashboard: a dark, calm panel with the
- * quote set large in the editorial serif and the author beneath a short rule.
- * Tapping it opens the popup with the photo card and the download button.
+ * Quote of the day, front and centre on the dashboard: a tertiary-container
+ * panel with the quote set large in the headline voice and the author beneath
+ * a short rounded bar. Tapping it opens the popup with the photo card and the
+ * download button.
  */
 export function DailyQuote() {
   const [quote, setQuote] = useState<LatestQuote | null>(readCache);
@@ -64,9 +65,9 @@ export function DailyQuote() {
   if (!quote) {
     return (
       <Rise>
-        <div className="rounded-card bg-ink/[0.06] p-6">
+        <div className="rounded-card bg-surface-container-highest p-6">
           <p className="eyebrow">Quote of the day</p>
-          <p className="mt-4 font-serif text-3xl italic leading-tight text-ink-muted">
+          <p className="mt-4 font-serif text-headline-md italic text-ink-muted">
             {loaded ? 'Today\u2019s quote will appear here.' : '\u00a0'}
           </p>
         </div>
@@ -82,34 +83,34 @@ export function DailyQuote() {
         type="button"
         onClick={() => void openLatest()}
         aria-label={`Quote of the day by ${quote.author}. Open`}
-        className="group relative block w-full overflow-hidden rounded-card bg-ink p-6 text-left shadow-raise transition-transform duration-150 active:scale-[0.99]"
+        className="group relative block w-full overflow-hidden rounded-card bg-tertiary-container p-6 text-left text-tertiary-on-container transition-transform duration-300 ease-spatial active:scale-[0.98]"
       >
         {/* the oversized opening mark, a quiet watermark behind the text */}
         <span
           aria-hidden
-          className="pointer-events-none absolute -left-1 -top-6 select-none font-serif text-[9rem] leading-none text-accent/40"
+          className="pointer-events-none absolute -left-1 -top-6 select-none font-serif text-[9rem] font-bold leading-none text-tertiary/25"
         >
           &ldquo;
         </span>
 
         <div className="relative">
           <div className="flex items-center justify-between">
-            <p className="text-[0.68rem] font-semibold uppercase tracking-[0.18em] text-surface/55">
+            <p className="text-label-md opacity-70">
               Quote of the day
             </p>
-            <p className="text-[0.68rem] font-semibold uppercase tracking-[0.14em] text-surface/40">{day}</p>
+            <p className="text-label-md opacity-60">{day}</p>
           </div>
 
-          <p className={`mt-9 font-serif italic tracking-tight text-surface ${sizeFor(quote.quote)}`}>
+          <p className={`mt-9 font-serif tracking-tight ${sizeFor(quote.quote)}`}>
             {quote.quote}
           </p>
 
           <div className="mt-7 flex items-center gap-3">
-            <span className="h-px w-8 bg-accent" />
-            <p className="min-w-0 flex-1 truncate text-sm font-semibold tracking-wide text-surface/80">
+            <span className="h-1 w-8 rounded-full bg-tertiary" />
+            <p className="min-w-0 flex-1 truncate text-title-sm opacity-85">
               {quote.author}
             </p>
-            <span className="inline-flex shrink-0 items-center gap-1.5 text-xs font-semibold text-surface/60 transition-colors group-hover:text-surface">
+            <span className="inline-flex shrink-0 items-center gap-1.5 text-label-lg opacity-70 transition-opacity group-hover:opacity-100">
               {quote.cardUrl ? (
                 <>
                   <ImageDown size={15} /> Card
