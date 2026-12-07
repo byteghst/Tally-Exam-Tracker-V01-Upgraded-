@@ -12,9 +12,9 @@ export function OfflineBanner() {
   const Icon = online ? RefreshCw : WifiOff;
 
   return (
-    <div role="status" className="mb-4 flex items-start gap-2.5 rounded-control bg-saffron/15 px-3.5 py-2.5 text-sm text-ink">
-      <Icon size={16} className="mt-0.5 shrink-0 text-saffron" aria-hidden />
-      <p>
+    <div role="status" className="mb-4 flex items-start gap-2.5 rounded-[20px] bg-saffron-container px-4 py-3 text-label-lg text-saffron-on-container">
+      <Icon size={16} className="mt-0.5 shrink-0" aria-hidden />
+      <p className="font-normal leading-snug">
         {online
           ? `Syncing your offline changes. ${waiting}`
           : `You’re offline. Showing your last saved data. Exam and deadline changes are saved on this device and sync when you reconnect. Exam configs need a connection.${

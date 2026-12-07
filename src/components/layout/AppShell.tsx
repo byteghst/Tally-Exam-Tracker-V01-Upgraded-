@@ -80,7 +80,7 @@ export function AppShell() {
       <div className="flex min-h-screen bg-surface text-ink">
         <Sidebar />
         <div className="min-w-0 flex-1">
-          <main className="mx-auto max-w-6xl px-5 pb-28 pt-safe-top md:px-10 md:pb-10">
+          <main className="mx-auto max-w-6xl px-5 pb-32 pt-safe-top md:px-10 md:pb-10">
             <OfflineBanner />
             <PageTransition>
               <Outlet />

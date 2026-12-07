@@ -4,14 +4,14 @@ import { AnimatePresence, motion, useIsPresent } from 'framer-motion';
 import { MoreHorizontal } from 'lucide-react';
 import { clsx } from 'clsx';
 import { NAV_ITEMS } from './navConfig';
-import { EASE_OUT, spring } from '@/lib/motion';
+import { EASE_OUT, EASE_SPATIAL, spring } from '@/lib/motion';
 
 /** Dims the page behind the open More bar. Ignores touches the moment it starts fading out. */
 function Scrim({ onClick }: { onClick: () => void }) {
   const isPresent = useIsPresent();
   return (
     <motion.div
-      className="fixed inset-0 z-30 bg-ink/25 md:hidden"
+      className="fixed inset-0 z-30 bg-scrim/35 md:hidden"
       style={{ pointerEvents: isPresent ? 'auto' : 'none' }}
       onClick={onClick}
       initial={{ opacity: 0 }}
@@ -42,8 +42,9 @@ export function BottomNav() {
 
       <nav
         className={clsx(
-          'fixed inset-x-0 bottom-0 z-40 w-full max-w-full overflow-visible bg-surface-raised pb-safe-bottom shadow-sheet md:hidden',
-          !moreOpen && 'rounded-t-[24px]'
+          'fixed inset-x-0 bottom-0 z-40 w-full max-w-full overflow-visible bg-surface-container pb-safe-bottom md:hidden',
+          'transition-[border-radius] duration-300 ease-spatial',
+          !moreOpen && 'rounded-t-[28px]'
         )}
         aria-label="Primary"
       >
@@ -55,8 +56,8 @@ export function BottomNav() {
               initial={{ height: 0 }}
               animate={{ height: 'auto' }}
               exit={{ height: 0 }}
-              transition={{ duration: 0.45, ease: EASE_OUT }}
-              className="absolute inset-x-0 bottom-full overflow-hidden rounded-t-[24px] bg-surface-raised"
+              transition={{ duration: 0.5, ease: EASE_SPATIAL }}
+              className="absolute inset-x-0 bottom-full overflow-hidden rounded-t-[28px] bg-surface-container"
             >
               <ul className="space-y-0.5 px-2 pb-1 pt-3">
                 {secondary.map((item, i) => (
@@ -72,12 +73,12 @@ export function BottomNav() {
                       onClick={() => setMoreOpen(false)}
                       className={({ isActive }) =>
                         clsx(
-                          'flex items-center gap-4 rounded-control px-4 py-3.5 text-base font-medium transition-colors active:bg-ink/5',
-                          isActive ? 'bg-accent-soft text-accent' : 'text-ink'
+                          'state-layer flex items-center gap-4 rounded-full px-5 py-3.5 text-title-md',
+                          isActive ? 'bg-secondary-container text-secondary-on-container' : 'text-ink'
                         )
                       }
                     >
-                      <item.icon size={21} className="shrink-0" strokeWidth={1.8} />
+                      <item.icon size={22} className="shrink-0" strokeWidth={2} />
                       {item.label}
                     </NavLink>
                   </motion.li>
@@ -95,8 +96,8 @@ export function BottomNav() {
               onClick={() => setMoreOpen(false)}
               className={({ isActive }) =>
                 clsx(
-                  'relative flex min-w-0 flex-1 flex-col items-center gap-1 px-0.5 pb-1 pt-3 text-[10px] font-semibold leading-tight tracking-tight transition-colors duration-200 sm:px-1 sm:text-[11px]',
-                  isActive ? 'text-ink' : 'text-ink-faint active:text-ink'
+                  'relative flex min-w-0 flex-1 flex-col items-center gap-1 px-0.5 pb-2 pt-3 text-label-md transition-colors duration-300',
+                  isActive ? 'text-ink' : 'text-ink-muted active:text-ink'
                 )
               }
             >
@@ -106,15 +107,17 @@ export function BottomNav() {
                     <motion.span
                       layoutId="bottom-nav-indicator"
                       transition={spring}
-                      className="absolute inset-x-0 top-1.5 mx-auto h-8 w-12 max-w-full rounded-full bg-accent-soft"
+                      className="absolute inset-x-0 top-2.5 mx-auto h-8 w-16 max-w-full rounded-full bg-secondary-container"
                     />
                   )}
                   <item.icon
-                    size={21}
-                    strokeWidth={isActive ? 2.2 : 1.7}
-                    className={clsx('relative shrink-0', isActive && 'text-accent')}
+                    size={22}
+                    strokeWidth={isActive ? 2.3 : 1.8}
+                    fill={isActive ? 'currentColor' : 'none'}
+                    fillOpacity={isActive ? 0.2 : 0}
+                    className={clsx('relative mt-[5px] shrink-0 transition-colors', isActive && 'text-secondary-on-container')}
                   />
-                  <span className="relative block max-w-full whitespace-nowrap">{item.label}</span>
+                  <span className={clsx('relative mt-1 block max-w-full whitespace-nowrap', isActive && 'font-bold')}>{item.label}</span>
                 </>
               )}
             </NavLink>
@@ -126,17 +129,17 @@ export function BottomNav() {
             aria-controls="more-bar"
             aria-label="More"
             className={clsx(
-              'relative flex min-w-0 flex-1 flex-col items-center gap-1 px-0.5 pb-1 pt-3 text-[10px] font-semibold leading-tight tracking-tight transition-colors duration-200 sm:px-1 sm:text-[11px]',
-              moreOpen ? 'text-ink' : 'text-ink-faint active:text-ink'
+              'relative flex min-w-0 flex-1 flex-col items-center gap-1 px-0.5 pb-2 pt-3 text-label-md transition-colors duration-300',
+              moreOpen ? 'text-ink' : 'text-ink-muted active:text-ink'
             )}
           >
-            {moreOpen && <span className="absolute inset-x-0 top-1.5 mx-auto h-8 w-12 max-w-full rounded-full bg-accent-soft" />}
+            {moreOpen && <span className="absolute inset-x-0 top-2.5 mx-auto h-8 w-16 max-w-full rounded-full bg-secondary-container" />}
             <MoreHorizontal
-              size={21}
-              strokeWidth={moreOpen ? 2.2 : 1.7}
-              className={clsx('relative shrink-0', moreOpen && 'text-accent')}
+              size={22}
+              strokeWidth={moreOpen ? 2.4 : 1.9}
+              className={clsx('relative mt-[5px] shrink-0', moreOpen && 'text-secondary-on-container')}
             />
-            <span className="relative block max-w-full whitespace-nowrap">More</span>
+            <span className={clsx('relative mt-1 block max-w-full whitespace-nowrap', moreOpen && 'font-bold')}>More</span>
           </button>
         </div>
       </nav>

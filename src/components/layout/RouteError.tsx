@@ -21,7 +21,7 @@ export function RouteError() {
     <div className="flex min-h-screen flex-col justify-center bg-surface px-6 py-10 text-ink">
       <div className="mx-auto w-full max-w-sm">
         <p className="eyebrow">{notFound ? 'Error 404' : 'Something went wrong'}</p>
-        <h1 className="mt-3 font-serif text-4xl leading-tight tracking-tight">
+        <h1 className="mt-3 font-serif text-display-sm">
           {notFound ? 'That page is gone.' : 'Tally hit a snag.'}
         </h1>
         <p className="mt-4 text-ink-muted">
@@ -33,13 +33,13 @@ export function RouteError() {
           <button
             type="button"
             onClick={() => window.location.reload()}
-            className="inline-flex h-12 items-center justify-center rounded-control bg-accent px-5 text-base font-semibold text-accent-on transition-colors hover:bg-accent-hover active:bg-accent-pressed"
+            className="state-layer morph inline-flex h-14 items-center justify-center rounded-[28px] bg-accent px-8 text-title-md text-accent-on active:rounded-[14px]"
           >
             Reload
           </button>
           <a
             href={`${home}dashboard`}
-            className="inline-flex h-12 items-center justify-center rounded-control bg-ink/[0.07] px-5 text-base font-semibold text-ink transition-colors hover:bg-ink/10"
+            className="state-layer morph inline-flex h-14 items-center justify-center rounded-[28px] bg-secondary-container px-8 text-title-md text-secondary-on-container active:rounded-[14px]"
           >
             Go to Dashboard
           </a>

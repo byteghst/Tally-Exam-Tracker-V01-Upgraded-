@@ -32,7 +32,7 @@ export function SyncIndicator() {
 
   if (!show) return null;
   return (
-    <div className="pointer-events-none fixed bottom-24 left-1/2 z-30 -translate-x-1/2 rounded-full bg-surface-raised px-4 py-2.5 shadow-raise md:bottom-6">
+    <div className="pointer-events-none fixed bottom-28 left-1/2 z-30 -translate-x-1/2 rounded-full bg-surface-container-high px-4 py-2.5 shadow-float md:bottom-6">
       <TallyLoader size={40} label="Syncing" />
     </div>
   );
