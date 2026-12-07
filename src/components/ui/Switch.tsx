@@ -1,4 +1,5 @@
 import { motion } from 'framer-motion';
+import { Check } from 'lucide-react';
 import { clsx } from 'clsx';
 import { springBouncy } from '@/lib/motion';
 
@@ -8,7 +9,10 @@ interface SwitchProps {
   label: string;
 }
 
-/** Flat on/off switch: the knob springs across and the track turns persimmon. */
+/**
+ * Material 3 switch: a 52x32 track. Off, a small outlined thumb; on, a bigger
+ * thumb with a check springs across and the track fills with the primary colour.
+ */
 export function Switch({ checked, onChange, label }: SwitchProps) {
   return (
     <button
@@ -18,27 +22,34 @@ export function Switch({ checked, onChange, label }: SwitchProps) {
       aria-label={label}
       onClick={() => onChange(!checked)}
       className={clsx(
-        'relative h-7 w-12 shrink-0 rounded-full transition-colors duration-300',
+        'group relative h-8 w-[52px] shrink-0 rounded-full transition-colors duration-300 ease-effects',
         'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-surface',
-        checked ? 'bg-accent' : 'bg-ink/15'
+        checked ? 'bg-accent' : 'border-2 border-outline bg-surface-container-highest'
       )}
     >
       <motion.span
         aria-hidden
         className={clsx(
-          'absolute left-1 top-1 h-5 w-5 rounded-full transition-colors duration-300',
-          // on the accent track the knob takes the "on accent" colour, so it shows for any accent
-          checked ? 'bg-accent-on' : 'bg-surface-raised'
+          'absolute top-1/2 grid place-items-center rounded-full transition-colors duration-300',
+          checked ? 'bg-accent-on text-accent' : 'bg-outline'
         )}
         initial={false}
-        animate={{ x: checked ? 20 : 0 }}
+        animate={{
+          x: checked ? 22 : 6,
+          y: '-50%',
+          width: checked ? 24 : 16,
+          height: checked ? 24 : 16
+        }}
+        whileTap={{ width: 28, height: 28 }}
         transition={springBouncy}
-      />
+      >
+        {checked && <Check size={14} strokeWidth={3.2} />}
+      </motion.span>
     </button>
   );
 }
 
-/** A labelled row with a switch on the right, shown as a soft tinted tile. */
+/** A labelled row with a switch on the right, shown as a tonal tile. */
 export function ToggleRow({
   label,
   hint,
@@ -51,10 +62,10 @@ export function ToggleRow({
   onChange: (checked: boolean) => void;
 }) {
   return (
-    <div className="flex items-center justify-between gap-4 rounded-control bg-ink/[0.04] px-4 py-3">
+    <div className="flex items-center justify-between gap-4 rounded-control bg-surface-container-highest px-4 py-3.5">
       <div className="min-w-0">
-        <p className="text-base text-ink">{label}</p>
-        {hint && <p className="mt-0.5 text-xs text-ink-faint">{hint}</p>}
+        <p className="text-title-sm text-ink">{label}</p>
+        {hint && <p className="mt-0.5 text-label-md font-normal text-ink-muted">{hint}</p>}
       </div>
       <Switch checked={checked} onChange={onChange} label={label} />
     </div>

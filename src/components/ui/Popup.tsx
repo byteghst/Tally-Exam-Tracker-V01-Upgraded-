@@ -8,20 +8,20 @@ export type PopupTone = 'accent' | 'danger' | 'forest' | 'saffron';
 
 // Static class strings so Tailwind keeps them. `ring` is the colour of the one-off pulse behind the icon.
 const TONES: Record<PopupTone, { tile: string; ring: string }> = {
-  accent: { tile: 'bg-accent-soft text-accent', ring: 'rgb(var(--accent) / 0.35)' },
-  danger: { tile: 'bg-danger/10 text-danger', ring: 'rgb(var(--danger) / 0.3)' },
-  forest: { tile: 'bg-forest/10 text-forest', ring: 'rgb(var(--forest) / 0.3)' },
-  saffron: { tile: 'bg-saffron/15 text-saffron', ring: 'rgb(var(--saffron) / 0.35)' }
+  accent: { tile: 'bg-accent-soft text-accent-on-soft', ring: 'rgb(var(--accent) / 0.3)' },
+  danger: { tile: 'bg-danger-container text-danger-on-container', ring: 'rgb(var(--danger) / 0.3)' },
+  forest: { tile: 'bg-forest-container text-forest-on-container', ring: 'rgb(var(--forest) / 0.3)' },
+  saffron: { tile: 'bg-saffron-container text-saffron-on-container', ring: 'rgb(var(--saffron) / 0.35)' }
 };
 
 /** How long the closing animation takes; the popup is removed from the page right after, on a timer. */
-const EXIT_MS = 360;
+const EXIT_MS = 320;
 
 const CSS = `
 @keyframes pop-ring{0%{transform:scale(.85);opacity:.9}100%{transform:scale(2);opacity:0}}
 .pop-ring{position:absolute;inset:0;border-radius:22px;background:var(--pop-ring);animation:pop-ring 1000ms .3s cubic-bezier(.2,.7,.2,1) 1 both;pointer-events:none}
 @keyframes pop-rise{0%{transform:translateY(10px);opacity:0}100%{transform:none;opacity:1}}
-.pop-rise{animation:pop-rise 520ms cubic-bezier(.16,1,.3,1) both}
+.pop-rise{animation:pop-rise 520ms var(--ease-spatial) both}
 `;
 
 interface PopupFrameProps {
@@ -86,7 +86,7 @@ export function PopupFrame({ open, onClose, labelledBy, className, children }: P
     >
       <style>{CSS}</style>
       <div
-        className={clsx('absolute inset-0 bg-ink/40 transition-opacity duration-300', visible ? 'opacity-100' : 'opacity-0')}
+        className={clsx('absolute inset-0 bg-scrim/40 transition-opacity duration-300', visible ? 'opacity-100' : 'opacity-0')}
         onClick={() => onCloseRef.current?.()}
         aria-hidden
       />
@@ -95,8 +95,8 @@ export function PopupFrame({ open, onClose, labelledBy, className, children }: P
         aria-modal="true"
         aria-labelledby={labelledBy}
         className={clsx(
-          'relative max-h-[88dvh] w-full max-w-sm overflow-y-auto rounded-[32px] bg-surface-raised shadow-raise',
-          'transition-[transform,opacity] duration-[420ms] ease-[cubic-bezier(0.16,1,0.3,1)]',
+          'relative max-h-[88dvh] w-full max-w-sm overflow-y-auto rounded-[28px] bg-surface-container-high shadow-float',
+          'transition-[transform,opacity] duration-[420ms] ease-spatial',
           visible ? 'translate-y-0 scale-100 opacity-100' : 'translate-y-6 scale-95 opacity-0',
           className
         )}
@@ -160,7 +160,7 @@ export function Popup({
         {eyebrow && <p className="eyebrow pop-rise mt-5">{eyebrow}</p>}
         <h2
           id="popup-title"
-          className="pop-rise mt-2 font-serif text-[2rem] leading-[1.05] tracking-tight text-ink"
+          className="pop-rise mt-2 font-serif text-headline-md text-ink"
           style={{ animationDelay: '60ms' }}
         >
           {title}
@@ -181,7 +181,7 @@ export function Popup({
               </Button>
             )}
             {secondary && (
-              <Button size="lg" variant="ghost" className="w-full text-ink-muted" onClick={secondary.onClick}>
+              <Button size="lg" variant="ghost" className="w-full" onClick={secondary.onClick}>
                 {secondary.icon}
                 {secondary.label}
               </Button>
