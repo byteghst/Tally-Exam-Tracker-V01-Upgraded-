@@ -1,87 +1,143 @@
 import type { Config } from 'tailwindcss';
 
+const rgb = (name: string) => `rgb(var(--${name}) / <alpha-value>)`;
+
 export default {
   darkMode: ['class'],
   content: ['./index.html', './src/**/*.{ts,tsx}'],
   theme: {
     extend: {
       colors: {
+        // Surfaces: page, then five container tones (lowest = closest to the page).
         surface: {
-          DEFAULT: 'rgb(var(--surface) / <alpha-value>)',
-          raised: 'rgb(var(--surface-raised) / <alpha-value>)'
+          DEFAULT: rgb('surface'),
+          dim: rgb('surface-dim'),
+          bright: rgb('surface-bright'),
+          raised: rgb('surface-raised'),
+          'container-lowest': rgb('sc-lowest'),
+          'container-low': rgb('sc-low'),
+          container: rgb('sc'),
+          'container-high': rgb('sc-high'),
+          'container-highest': rgb('sc-highest')
         },
         ink: {
-          DEFAULT: 'rgb(var(--ink) / <alpha-value>)',
-          muted: 'rgb(var(--ink-muted) / <alpha-value>)',
-          faint: 'rgb(var(--ink-faint) / <alpha-value>)'
+          DEFAULT: rgb('ink'),
+          muted: rgb('ink-muted'),
+          faint: rgb('ink-faint')
         },
-        // The accent (persimmon unless the person picks another colour). Every
-        // shade is a CSS variable set in globals.css or derived live by
-        // src/lib/accent.ts. `on` = text colour that sits on top of it.
-        // Note: `text-accent` is remapped to the readable `ink` shade below.
+        outline: {
+          DEFAULT: rgb('outline'),
+          variant: rgb('outline-variant')
+        },
+        // Primary. Kept under the app's old name `accent`; `primary` is the same colour.
         accent: {
-          DEFAULT: 'rgb(var(--accent) / <alpha-value>)',
-          soft: 'rgb(var(--accent-soft) / <alpha-value>)',
-          on: 'rgb(var(--on-accent) / <alpha-value>)',
-          hover: 'rgb(var(--accent-hover) / <alpha-value>)',
-          pressed: 'rgb(var(--accent-pressed) / <alpha-value>)',
-          border: 'rgb(var(--accent-border) / <alpha-value>)',
-          ink: 'rgb(var(--accent-ink) / <alpha-value>)'
+          DEFAULT: rgb('accent'),
+          soft: rgb('accent-soft'),
+          'on-soft': rgb('on-accent-soft'),
+          on: rgb('on-accent'),
+          hover: rgb('accent-hover'),
+          pressed: rgb('accent-pressed'),
+          border: rgb('accent-border'),
+          ink: rgb('accent-ink')
         },
-        // Text on fixed-colour solids (danger, forest...); unlike accent-on it never follows the accent.
-        'solid-on': 'rgb(var(--on-solid) / <alpha-value>)',
-        // Supporting accents, used for categories, charts and states.
-        forest: 'rgb(var(--forest) / <alpha-value>)',
-        saffron: 'rgb(var(--saffron) / <alpha-value>)',
-        rose: 'rgb(var(--rose) / <alpha-value>)',
-        accent2: 'rgb(var(--saffron) / <alpha-value>)',
-        border: 'rgb(var(--border) / <alpha-value>)',
-        success: 'rgb(var(--forest) / <alpha-value>)',
-        warning: 'rgb(var(--saffron) / <alpha-value>)',
-        danger: 'rgb(var(--danger) / <alpha-value>)'
+        primary: {
+          DEFAULT: rgb('accent'),
+          container: rgb('accent-soft'),
+          'on-container': rgb('on-accent-soft'),
+          on: rgb('on-accent')
+        },
+        secondary: {
+          DEFAULT: rgb('secondary'),
+          container: rgb('secondary-container'),
+          'on-container': rgb('on-secondary-container'),
+          on: rgb('on-secondary')
+        },
+        tertiary: {
+          DEFAULT: rgb('tertiary'),
+          container: rgb('tertiary-container'),
+          'on-container': rgb('on-tertiary-container'),
+          on: rgb('on-tertiary')
+        },
+        'secondary-on-container': rgb('on-secondary-container'),
+        'tertiary-on-container': rgb('on-tertiary-container'),
+        inverse: {
+          surface: rgb('inverse-surface'),
+          'on-surface': rgb('inverse-on-surface'),
+          primary: rgb('inverse-primary')
+        },
+        // Text on fixed-colour solids (danger, forest...).
+        'solid-on': rgb('on-solid'),
+        forest: { DEFAULT: rgb('forest'), container: rgb('forest-container'), 'on-container': rgb('on-forest-container') },
+        saffron: { DEFAULT: rgb('saffron'), container: rgb('saffron-container'), 'on-container': rgb('on-saffron-container') },
+        rose: { DEFAULT: rgb('rose'), container: rgb('rose-container'), 'on-container': rgb('on-rose-container') },
+        accent2: rgb('saffron'),
+        border: rgb('border'),
+        success: rgb('forest'),
+        warning: rgb('saffron'),
+        danger: {
+          DEFAULT: rgb('danger'),
+          container: rgb('danger-container'),
+          'on-container': rgb('on-danger-container')
+        },
+        scrim: rgb('scrim')
       },
-      // Accent used as TEXT or an icon uses the readable shade, so a pale or very
-      // dark custom colour still reads on the page. Fills, rings and charts keep the exact colour.
       textColor: {
-        accent: {
-          DEFAULT: 'rgb(var(--accent-ink) / <alpha-value>)'
-        }
+        accent: { DEFAULT: rgb('accent-ink') }
       },
-      // The original combination: Plus Jakarta Sans for text, Fraunces for small
-      // headings, Instrument Serif for large editorial type, Space Grotesk for
-      // numerals. Tiro Bangla supplies Bengali letters, which the Latin fonts lack.
       fontFamily: {
-        // UI + body text
-        sans: ['"Plus Jakarta Sans"', '"Tiro Bangla"', 'system-ui', 'sans-serif'],
-        // small headings (existing `font-display` usages pick this up everywhere)
-        display: ['"Fraunces"', '"Tiro Bangla"', 'Georgia', 'serif'],
-        // numerals: scores, countdowns, stats
-        numeric: ['"Space Grotesk"', '"Tiro Bangla"', 'system-ui', 'sans-serif'],
-        // Large editorial type: greetings, page titles, big numbers, italic taglines.
-        serif: ['"Instrument Serif"', '"Tiro Bangla"', 'Georgia', 'serif']
+        sans: ['"Google Sans Flex Variable"', '"Tiro Bangla"', 'system-ui', 'sans-serif'],
+        display: ['"Google Sans Flex Variable"', '"Tiro Bangla"', 'system-ui', 'sans-serif'],
+        numeric: ['"Google Sans Flex Variable"', '"Tiro Bangla"', 'system-ui', 'sans-serif'],
+        // Big headlines (the old editorial serif slot) now use the Expressive headline voice.
+        serif: ['"Google Sans Flex Variable"', '"Tiro Bangla"', 'system-ui', 'sans-serif']
+      },
+      // Material type scale. Use as text-title-md, text-display-lg ...
+      fontSize: {
+        'display-lg': ['3.5625rem', { lineHeight: '1.05', letterSpacing: '-0.03em', fontWeight: '700' }],
+        'display-md': ['2.8125rem', { lineHeight: '1.08', letterSpacing: '-0.025em', fontWeight: '700' }],
+        'display-sm': ['2.25rem', { lineHeight: '1.12', letterSpacing: '-0.02em', fontWeight: '680' }],
+        'headline-lg': ['2rem', { lineHeight: '1.15', letterSpacing: '-0.015em', fontWeight: '650' }],
+        'headline-md': ['1.75rem', { lineHeight: '1.2', letterSpacing: '-0.01em', fontWeight: '650' }],
+        'headline-sm': ['1.5rem', { lineHeight: '1.25', fontWeight: '640' }],
+        'title-lg': ['1.375rem', { lineHeight: '1.3', fontWeight: '620' }],
+        'title-md': ['1rem', { lineHeight: '1.4', letterSpacing: '0.01em', fontWeight: '640' }],
+        'title-sm': ['0.875rem', { lineHeight: '1.4', letterSpacing: '0.01em', fontWeight: '640' }],
+        'label-lg': ['0.875rem', { lineHeight: '1.3', letterSpacing: '0.01em', fontWeight: '620' }],
+        'label-md': ['0.75rem', { lineHeight: '1.3', letterSpacing: '0.03em', fontWeight: '620' }],
+        'label-sm': ['0.6875rem', { lineHeight: '1.3', letterSpacing: '0.04em', fontWeight: '620' }]
       },
       borderRadius: {
         card: 'var(--radius-card)',
-        control: 'var(--radius-control)'
+        control: 'var(--radius-control)',
+        sheet: 'var(--radius-sheet)',
+        // Material shape scale
+        xs: '4px',
+        sm: '8px',
+        md: '12px',
+        lg: '16px',
+        xl: '20px',
+        '2xl': '28px',
+        '3xl': '32px',
+        '4xl': '48px'
       },
-      // Soft tonal design: surfaces are told apart by fill and a gentle, diffuse
-      // shadow, never by outlines. `soft` = resting card, `raise` = pressed/hovered
-      // card, `sheet` = panels that slide up over the page.
+      // Material elevation: soft shadows in the scheme's own shadow colour.
       boxShadow: {
-        soft: '0 1px 2px rgb(var(--shadow) / 0.05), 0 8px 24px -10px rgb(var(--shadow) / 0.12)',
-        raise: '0 2px 4px rgb(var(--shadow) / 0.06), 0 16px 32px -12px rgb(var(--shadow) / 0.2)',
-        sheet: '0 -10px 40px -12px rgb(var(--shadow) / 0.25)',
-        // legacy keys, still resolve to nothing for not-yet-redesigned files
+        soft: '0 1px 2px rgb(var(--shadow) / 0.1), 0 1px 3px 1px rgb(var(--shadow) / 0.06)',
+        raise: '0 1px 2px rgb(var(--shadow) / 0.12), 0 2px 6px 2px rgb(var(--shadow) / 0.08)',
+        float: '0 4px 8px 3px rgb(var(--shadow) / 0.1), 0 1px 3px rgb(var(--shadow) / 0.14)',
+        sheet: '0 -4px 24px -4px rgb(var(--shadow) / 0.22)',
         glass: 'none',
         'glass-lg': 'none'
       },
-      // Blur stays switched off.
-      backdropBlur: {
-        glass: 'var(--blur)'
+      transitionTimingFunction: {
+        spatial: 'var(--ease-spatial)',
+        'spatial-fast': 'var(--ease-spatial-fast)',
+        'spatial-slow': 'var(--ease-spatial-slow)',
+        effects: 'var(--ease-effects)',
+        emphasized: 'var(--ease-emphasized)'
       },
-      backgroundImage: {
-        'app-gradient': 'none'
-      },
+      backdropBlur: { glass: '0px' },
+      backgroundImage: { 'app-gradient': 'none' },
       spacing: {
         'safe-top': 'max(env(safe-area-inset-top), 14px)',
         'safe-bottom': 'max(env(safe-area-inset-bottom), 14px)'
