@@ -20,16 +20,16 @@ interface LiveCountdownProps {
 
 function Tile({ value, label, hot }: { value: string; label: string; hot?: boolean }) {
   return (
-    <div className="flex flex-1 flex-col items-center rounded-control bg-ink/[0.05] px-1 py-3">
+    <div className="flex flex-1 flex-col items-center rounded-[20px] bg-surface-container-highest px-1 py-3.5">
       <span
         className={clsx(
-          'font-numeric text-3xl font-semibold leading-none tabular-nums',
+          'font-numeric text-headline-md leading-none tabular-nums',
           hot ? 'text-accent' : 'text-ink'
         )}
       >
         {value}
       </span>
-      <span className="eyebrow mt-1.5 !text-[0.6rem]">{label}</span>
+      <span className="mt-1.5 text-label-sm text-ink-muted">{label}</span>
     </div>
   );
 }
@@ -62,8 +62,8 @@ export function LiveCountdown({
 
   if (r.past) {
     return (
-      <div role="timer" className={clsx('rounded-control bg-danger/10 px-4 py-3', className)}>
-        <p className="font-serif text-3xl leading-none text-danger">{pastLabel}</p>
+      <div role="timer" className={clsx('rounded-[20px] bg-danger-container px-4 py-3', className)}>
+        <p className="font-serif text-headline-sm leading-none text-danger-on-container">{pastLabel}</p>
         <p className="mt-2 font-numeric text-sm tabular-nums text-ink-muted">
           {formatCompact(r)}
           {pastSuffix}
@@ -72,7 +72,7 @@ export function LiveCountdown({
     );
   }
 
-  // Under an hour left: the numbers turn persimmon so it reads as urgent.
+  // Under an hour left: the numbers take the primary colour so it reads as urgent.
   const urgent = r.days === 0 && r.hours === 0;
 
   return (

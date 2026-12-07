@@ -2,7 +2,7 @@ import { type ButtonHTMLAttributes, forwardRef } from 'react';
 import { clsx } from 'clsx';
 import { TallyLoader } from './TallyLoader';
 
-type Variant = 'primary' | 'secondary' | 'ghost' | 'danger';
+type Variant = 'primary' | 'secondary' | 'tertiary' | 'outlined' | 'elevated' | 'ghost' | 'danger';
 type Size = 'sm' | 'md' | 'lg';
 
 interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
@@ -12,18 +12,28 @@ interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   loading?: boolean;
 }
 
-// Solid or softly tinted fills only: no outlines.
-const variantClasses: Record<Variant, string> = {
-  primary: 'bg-accent text-accent-on hover:bg-accent-hover active:bg-accent-pressed',
-  secondary: 'bg-ink/[0.07] text-ink hover:bg-ink/10 active:bg-ink/[0.14]',
-  ghost: 'bg-transparent text-ink hover:bg-ink/5',
-  danger: 'bg-danger text-solid-on hover:brightness-105 active:brightness-95'
+/**
+ * Material 3 Expressive buttons.
+ *   primary   = filled        secondary = tonal (secondary container)
+ *   tertiary  = tonal, tertiary colours
+ *   outlined  = outline       elevated  = raised on a container
+ *   ghost     = text button   danger    = filled, error colours
+ */
+export const buttonVariantClasses: Record<Variant, string> = {
+  primary: 'bg-accent text-accent-on',
+  secondary: 'bg-secondary-container text-secondary-on-container',
+  tertiary: 'bg-tertiary-container text-tertiary-on-container',
+  outlined: 'border border-outline text-accent',
+  elevated: 'bg-surface-container-low text-accent shadow-soft',
+  ghost: 'bg-transparent text-accent',
+  danger: 'bg-danger text-solid-on'
 };
 
+// Fully round at rest; the corners square off while pressed (shape morph).
 const sizeClasses: Record<Size, string> = {
-  sm: 'h-8 px-3 text-sm',
-  md: 'h-10 px-4 text-sm',
-  lg: 'h-12 px-5 text-base'
+  sm: 'h-9 gap-1.5 px-4 text-label-lg rounded-[18px] active:rounded-[10px]',
+  md: 'h-11 gap-2 px-6 text-label-lg rounded-[22px] active:rounded-[12px]',
+  lg: 'h-14 gap-2 px-8 text-title-md rounded-[28px] active:rounded-[14px]'
 };
 
 export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
@@ -33,13 +43,12 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
       disabled={disabled || loading}
       aria-busy={loading || undefined}
       className={clsx(
-        // whitespace-nowrap + shrink-0: a label never wraps onto a second line, and the button
-        // keeps its width when it sits next to a long title.
-        'inline-flex shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-control font-semibold transition-[transform,background-color,filter] duration-150',
+        // whitespace-nowrap + shrink-0: a label never wraps, and the button keeps its width next to a long title.
+        'morph state-layer inline-flex shrink-0 select-none items-center justify-center whitespace-nowrap',
         'active:scale-[0.97]',
         'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-surface',
-        'disabled:pointer-events-none disabled:opacity-50 disabled:active:scale-100',
-        variantClasses[variant],
+        'disabled:pointer-events-none disabled:bg-ink/10 disabled:text-ink/40 disabled:shadow-none disabled:active:scale-100',
+        buttonVariantClasses[variant],
         sizeClasses[size],
         className
       )}

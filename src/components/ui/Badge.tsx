@@ -5,11 +5,11 @@ import type { LucideIcon } from 'lucide-react';
 type Tone = 'neutral' | 'success' | 'warning' | 'danger' | 'accent';
 
 const toneClasses: Record<Tone, string> = {
-  neutral: 'bg-ink/5 text-ink-muted',
-  success: 'bg-success/15 text-success',
-  warning: 'bg-warning/15 text-warning',
-  danger: 'bg-danger/15 text-danger',
-  accent: 'bg-accent/15 text-accent'
+  neutral: 'bg-surface-container-highest text-ink-muted',
+  success: 'bg-forest-container text-forest-on-container',
+  warning: 'bg-saffron-container text-saffron-on-container',
+  danger: 'bg-danger-container text-danger-on-container',
+  accent: 'bg-accent-soft text-accent-on-soft'
 };
 
 export function Badge({
@@ -24,7 +24,7 @@ export function Badge({
   return (
     <span
       className={clsx(
-        'inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-medium',
+        'inline-flex items-center gap-1 rounded-lg px-3 py-1.5 text-label-md',
         toneClasses[tone],
         className
       )}
@@ -46,13 +46,13 @@ export function EmptyState({
   icon?: LucideIcon;
 }) {
   return (
-    <div className="flex flex-col items-center gap-3 rounded-card bg-ink/[0.04] px-6 py-12 text-center">
+    <div className="flex flex-col items-center gap-3 rounded-card bg-surface-container px-6 py-12 text-center">
       {Icon && (
-        <div className="flex h-12 w-12 items-center justify-center rounded-full bg-accent/10 text-accent">
-          <Icon size={22} strokeWidth={1.75} />
+        <div className="flex h-16 w-16 items-center justify-center rounded-[22px] bg-accent-soft text-accent-on-soft [clip-path:none]">
+          <Icon size={28} strokeWidth={1.9} />
         </div>
       )}
-      <p className="font-serif text-2xl text-ink">{title}</p>
+      <p className="font-serif text-headline-sm text-ink">{title}</p>
       <p className="max-w-xs text-sm text-ink-muted">{description}</p>
       {action}
     </div>

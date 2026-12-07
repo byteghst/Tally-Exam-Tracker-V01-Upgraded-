@@ -22,9 +22,9 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(
           ref={ref}
           id={selectId}
           className={clsx(
-            'h-12 rounded-control border-0 bg-ink/[0.05] px-3 text-base text-ink',
-            'transition-[background-color,box-shadow] duration-200 focus-visible:bg-ink/[0.07] focus-visible:outline-none focus-visible:ring-2',
-            error ? 'ring-2 ring-danger/60 focus-visible:ring-danger' : 'focus-visible:ring-accent/50',
+            'h-14 rounded-control border-0 bg-surface-container-highest px-3 text-base text-ink',
+            'transition-[background-color,box-shadow] duration-300 ease-effects focus-visible:outline-none focus-visible:ring-2',
+            error ? 'ring-2 ring-danger focus-visible:ring-danger' : 'focus-visible:ring-accent',
             className
           )}
           aria-invalid={!!error}

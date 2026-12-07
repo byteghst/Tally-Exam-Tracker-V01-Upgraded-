@@ -23,9 +23,9 @@ export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(
           id={textareaId}
           rows={rows}
           className={clsx(
-            'w-full resize-none rounded-control border-0 bg-ink/[0.05] px-4 py-3 text-base text-ink placeholder:text-ink-faint/70',
-            'transition-[background-color,box-shadow] duration-200 focus-visible:bg-ink/[0.07] focus-visible:outline-none focus-visible:ring-2',
-            error ? 'ring-2 ring-danger/60 focus-visible:ring-danger' : 'focus-visible:ring-accent/50',
+            'w-full resize-none rounded-control border-0 bg-surface-container-highest px-4 py-3 text-base text-ink placeholder:text-ink-faint/70',
+            'transition-[background-color,box-shadow] duration-300 ease-effects focus-visible:outline-none focus-visible:ring-2',
+            error ? 'ring-2 ring-danger focus-visible:ring-danger' : 'focus-visible:ring-accent',
             className
           )}
           aria-invalid={!!error}
