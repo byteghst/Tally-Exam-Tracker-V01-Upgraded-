@@ -10,6 +10,7 @@ import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
 import { ToggleRow } from '@/components/ui/Switch';
 import { Rise, Section, Stagger } from '@/components/motion/Reveal';
 import { UpdateCard } from '@/components/features/update/UpdateCard';
+import { AppearancePanel } from '@/components/features/settings/AppearancePanel';
 import { useSettingsStore } from '@/store/settingsStore';
 import { useAuthStore } from '@/store/authStore';
 import { useUIStore } from '@/store/uiStore';
@@ -31,9 +32,8 @@ import {
   sendTestWebNotification,
   isWebNotificationSupported
 } from '@/lib/notifications/webChecker';
-import type { ThemeMode, DensityLevel, ExamType } from '@/types';
+import type { DensityLevel, ExamType } from '@/types';
 
-const THEME_OPTIONS: ThemeMode[] = ['light', 'dark', 'system'];
 const DENSITY_OPTIONS: DensityLevel[] = ['comfortable', 'compact'];
 
 type PermissionState = 'unknown' | 'granted' | 'denied' | 'unsupported';
@@ -75,8 +75,8 @@ function Choice<T extends string>({
           onClick={() => onChange(option)}
           aria-pressed={value === option}
           className={clsx(
-            'rounded-full px-4 py-2 text-sm font-semibold capitalize transition-colors duration-200',
-            value === option ? 'bg-accent text-accent-on' : 'bg-ink/[0.06] text-ink-muted hover:text-ink'
+            'state-layer rounded-xl px-4 py-2.5 text-label-lg capitalize transition-colors duration-300',
+            value === option ? 'bg-secondary-container text-secondary-on-container' : 'bg-surface-container-highest text-ink-muted hover:text-ink'
           )}
         >
           {option}
@@ -201,11 +201,11 @@ export function Settings() {
     <Stagger className="space-y-8 py-8">
       <Rise as="header">
         <p className="eyebrow">Preferences</p>
-        <h1 className="mt-3 font-serif text-6xl leading-[0.9] tracking-tight text-ink">Settings</h1>
+        <h1 className="mt-3 font-serif text-display-md text-ink">Settings</h1>
       </Rise>
 
       <Section label="Account" card>
-        <p className="font-serif text-2xl italic leading-snug text-ink">{user?.email}</p>
+        <p className="font-serif text-headline-sm italic text-ink">{user?.email}</p>
         <p className="mt-2 text-sm text-ink-muted">
           Your exams and configs sync to every device you sign in on.
         </p>
@@ -238,7 +238,7 @@ export function Settings() {
       </Section>
 
       <Section label="Appearance" card>
-        <Choice options={THEME_OPTIONS} value={settings.theme} onChange={(theme) => updateSettings({ theme })} />
+        <AppearancePanel />
       </Section>
 
       <Section label="Dashboard" card>
@@ -280,11 +280,11 @@ export function Settings() {
             )}
 
             {isNative && permission === 'granted' && native?.exactAlarms === 'denied' && (
-              <div className="mt-4 rounded-control bg-saffron/10 p-3">
-                <p className="flex items-center gap-1.5 text-sm font-semibold text-ink">
-                  <AlertTriangle size={14} className="text-saffron" /> Exact timing is off
+              <div className="mt-4 rounded-control bg-saffron-container p-3 text-saffron-on-container">
+                <p className="flex items-center gap-1.5 text-sm font-semibold">
+                  <AlertTriangle size={14} /> Exact timing is off
                 </p>
-                <p className="mt-1 text-xs text-ink-muted">
+                <p className="mt-1 text-xs opacity-80">
                   Android may deliver reminders several minutes late. Allow "Alarms &amp; reminders" for Tally to fix
                   it.
                 </p>
@@ -381,7 +381,7 @@ export function Settings() {
         onClose={() => setResetConfirmOpen(false)}
         onConfirm={resetSettings}
         title="Reset all settings?"
-        description="Theme, dashboard layout and preferences go back to default. Your name, exams and configs are kept."
+        description="Theme, colours, shapes and preferences go back to default. Your name, exams and configs are kept."
         confirmLabel="Reset"
       />
 
