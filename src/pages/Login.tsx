@@ -42,22 +42,24 @@ export function Login() {
   }
 
   return (
-    <div className="min-h-dvh bg-surface">
-      <Stagger className="mx-auto flex min-h-dvh max-w-md flex-col justify-center px-6 py-12" stagger={0.1}>
+    <div className="relative min-h-dvh overflow-hidden bg-surface">
+      <span aria-hidden className="pointer-events-none absolute -right-24 -top-24 h-80 w-80 rounded-[42%_58%_55%_45%] bg-tertiary-container opacity-70" style={{ animation: 'blob-drift 16s ease-in-out infinite' }} />
+      <span aria-hidden className="pointer-events-none absolute -bottom-28 -left-20 h-72 w-72 rounded-[55%_45%_40%_60%] bg-secondary-container opacity-70" style={{ animation: 'blob-drift 20s ease-in-out infinite reverse' }} />
+      <Stagger className="relative mx-auto flex min-h-dvh max-w-md flex-col justify-center px-6 py-12" stagger={0.1}>
         <Rise>
           <TallyMark size={56} />
         </Rise>
 
-        <h1 className="mt-10 font-serif text-[clamp(3.5rem,18vw,5.5rem)] leading-[0.9] tracking-tight text-ink">
+        <h1 className="mt-10 font-serif text-[clamp(3.5rem,18vw,5.5rem)] font-bold leading-[0.92] tracking-tight text-ink">
           <SplitWords text={mode === 'signIn' ? 'Welcome back.' : 'Let’s begin.'} />
         </h1>
 
-        <Rise as="p" className="mt-4 font-serif text-xl italic leading-snug text-ink-muted">
+        <Rise as="p" className="mt-4 text-title-lg font-medium text-ink-muted">
           {mode === 'signIn' ? 'Sign in to sync across your devices.' : 'Create an account to get started.'}
         </Rise>
 
         <Rise className="mt-8">
-          <GlassCard className="p-5">
+          <GlassCard variant="elevated" className="p-6">
             <form onSubmit={handleSubmit} className="space-y-4">
               <Input
                 label="Email"
@@ -87,7 +89,7 @@ export function Login() {
           <Button
             type="button"
             variant="ghost"
-            className="mt-3 w-full text-ink-muted"
+            className="mt-3 w-full"
             onClick={() => {
               setMode(mode === 'signIn' ? 'signUp' : 'signIn');
               setError(null);
