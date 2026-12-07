@@ -1,37 +1,46 @@
 import type { Transition, Variants } from 'framer-motion';
 
 /**
- * Shared motion language. Everything animates transform and opacity only
- * (never blur or filters), which keeps it smooth on mid-range phones.
+ * Shared motion language: Material 3 Expressive "motion physics".
+ * Movement and size use springy spatial motion (a little overshoot makes it feel
+ * alive); colour and opacity use calm, non-bouncy effects motion. Everything
+ * animates transform and opacity only, which keeps it smooth on mid-range phones.
  */
 
-// Long, confident deceleration: fast start, very soft landing.
-export const EASE_OUT: [number, number, number, number] = [0.16, 1, 0.3, 1];
+// Long, confident deceleration (used for fades and effects).
+export const EASE_OUT: [number, number, number, number] = [0.34, 0.8, 0.34, 1];
+// Spatial curves with overshoot, same as --ease-spatial* in globals.css.
+export const EASE_SPATIAL: [number, number, number, number] = [0.38, 1.21, 0.22, 1];
+export const EASE_SPATIAL_FAST: [number, number, number, number] = [0.42, 1.67, 0.21, 0.9];
 
-export const spring: Transition = { type: 'spring', stiffness: 320, damping: 30, mass: 0.8 };
-export const springBouncy: Transition = { type: 'spring', stiffness: 520, damping: 18, mass: 0.6 };
+/** Default spatial spring: quick with one soft overshoot. */
+export const spring: Transition = { type: 'spring', stiffness: 380, damping: 26, mass: 0.8 };
+/** Playful spring for small things (switches, pops, shape morphs). */
+export const springBouncy: Transition = { type: 'spring', stiffness: 560, damping: 17, mass: 0.6 };
+/** Calm spring for big surfaces (sheets, dialogs). */
+export const springSlow: Transition = { type: 'spring', stiffness: 260, damping: 28, mass: 1 };
 
 /** Parent variant: reveals its children one after another. */
-export function staggerContainer(stagger = 0.09, delay = 0.05): Variants {
+export function staggerContainer(stagger = 0.07, delay = 0.04): Variants {
   return { hidden: {}, show: { transition: { staggerChildren: stagger, delayChildren: delay } } };
 }
 
-/** Content rises into place while fading in. */
+/** Content springs up into place while fading in. */
 export const rise: Variants = {
-  hidden: { opacity: 0, y: 32 },
-  show: { opacity: 1, y: 0, transition: { duration: 0.8, ease: EASE_OUT } }
+  hidden: { opacity: 0, y: 28, scale: 0.97 },
+  show: { opacity: 1, y: 0, scale: 1, transition: { ...spring, opacity: { duration: 0.35, ease: EASE_OUT } } }
 };
 
-/** A hairline drawing itself from left to right. */
+/** A line drawing itself from left to right. */
 export const drawX: Variants = {
   hidden: { scaleX: 0 },
-  show: { scaleX: 1, transition: { duration: 1.1, ease: EASE_OUT } }
+  show: { scaleX: 1, transition: { duration: 0.9, ease: EASE_OUT } }
 };
 
 /** Text sliding up out of a clipped line (wrap in an overflow-hidden parent). */
 export const maskUp: Variants = {
   hidden: { y: '110%' },
-  show: { y: '0%', transition: { duration: 0.9, ease: EASE_OUT } }
+  show: { y: '0%', transition: { duration: 0.8, ease: EASE_SPATIAL } }
 };
 
 /** Small marks popping in with a springy overshoot; `custom` = index for a cascade. */
@@ -40,6 +49,6 @@ export const pop: Variants = {
   show: (i: number = 0) => ({
     scale: 1,
     opacity: 1,
-    transition: { ...springBouncy, delay: 0.3 + i * 0.06 }
+    transition: { ...springBouncy, delay: 0.2 + i * 0.05 }
   })
 };

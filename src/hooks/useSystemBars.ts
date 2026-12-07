@@ -1,17 +1,6 @@
-import { useEffect } from 'react';
-import { applySystemBars } from '@/lib/systemBars';
-
 /**
- * Keeps the phone's status bar and navigation bar in step with the app's
- * theme. Watches the light/dark class on <html> (set by useTheme), so it
- * follows the Settings choice and the phone's own dark mode alike.
+ * The system bars are recoloured by applyTheme (lib/theme/apply.ts) every time
+ * the look changes, so there is nothing left to watch here. Kept so the
+ * ThemeProvider and older imports keep working.
  */
-export function useSystemBars() {
-  useEffect(() => {
-    const sync = () => void applySystemBars(document.documentElement.classList.contains('dark'));
-    sync();
-    const observer = new MutationObserver(sync);
-    observer.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
-    return () => observer.disconnect();
-  }, []);
-}
+export function useSystemBars() {}

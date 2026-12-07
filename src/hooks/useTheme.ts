@@ -1,26 +1,54 @@
 import { useEffect } from 'react';
 import { useSettingsStore } from '@/store/settingsStore';
+import { applyTheme, hasPersistedTheme } from '@/lib/theme/apply';
 
 /**
- * Glass intensity, blur intensity, and motion level are no longer
- * user-adjustable — they're fixed to the values tuned in
- * src/styles/globals.css (--glass-alpha, --glass-hi-a, --blur) so every
- * screen looks consistent. This hook no longer overrides those CSS
- * variables, and no longer toggles reduce-motion/no-motion classes.
+ * Builds the Material 3 Expressive scheme from Settings → Appearance (palette,
+ * style, contrast, light/dark, true black, shape, text size, motion) and writes
+ * it onto <html>. Follows the phone's own dark mode when the theme is "system".
  */
 export function useTheme() {
-  const { settings } = useSettingsStore();
+  const settings = useSettingsStore((s) => s.settings);
+  const loaded = useSettingsStore((s) => s.loaded);
 
   useEffect(() => {
-    const root = document.documentElement;
-    const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-    const isDark = settings.theme === 'dark' || (settings.theme === 'system' && prefersDark);
-    root.classList.toggle('dark', isDark);
-  }, [settings.theme]);
+    // Before the saved settings arrive, keep the look remembered from last time
+    // instead of flashing the defaults.
+    if (!loaded && hasPersistedTheme()) return;
 
-  useEffect(() => {
-    const root = document.documentElement;
-    root.style.setProperty('--radius-card', `${settings.radius}px`);
-    root.style.setProperty('--radius-control', `${Math.max(8, settings.radius - 4)}px`);
-  }, [settings.radius]);
+    const mq = window.matchMedia('(prefers-color-scheme: dark)');
+    const run = () => {
+      const dark = settings.theme === 'dark' || (settings.theme === 'system' && mq.matches);
+      applyTheme(
+        {
+          palette: settings.palette ?? 'violet',
+          customSeed: settings.customSeed,
+          style: settings.schemeStyle ?? 'expressive',
+          contrast: settings.contrast ?? 'standard',
+          dark,
+          amoled: settings.amoled === true
+        },
+        {
+          shape: settings.shapeStyle ?? 'expressive',
+          textScale: settings.textScale ?? 'default',
+          motion: settings.animationLevel ?? 'full'
+        }
+      );
+    };
+    run();
+    if (settings.theme !== 'system') return;
+    mq.addEventListener('change', run);
+    return () => mq.removeEventListener('change', run);
+  }, [
+    loaded,
+    settings.theme,
+    settings.palette,
+    settings.customSeed,
+    settings.schemeStyle,
+    settings.contrast,
+    settings.amoled,
+    settings.shapeStyle,
+    settings.textScale,
+    settings.animationLevel
+  ]);
 }
