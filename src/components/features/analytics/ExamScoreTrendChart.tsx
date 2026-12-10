@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useState } from 'react';
 import { Share2, TrendingUp } from 'lucide-react';
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
 import { GlassCard } from '@/components/ui/GlassCard';
@@ -15,28 +15,10 @@ interface DotProps {
   index?: number;
 }
 
-// Horizontal room given to each exam. Once the exams no longer fit in the
-// card, the chart scrolls sideways instead of squeezing the points together.
-const POINT_WIDTH = 64;
-const CHART_HEIGHT = 260;
-const X_AXIS_HEIGHT = 36;
-const Y_AXIS_WIDTH = 44;
-
 export function ExamScoreTrendChart({ exams }: { exams: Exam[] }) {
   const [shareOpen, setShareOpen] = useState(false);
-  const [selected, setSelected] = useState<number | null>(null);
-  const scrollRef = useRef<HTMLDivElement>(null);
   const points = computeExamTrendPoints(exams);
   const c = useChartColors();
-
-  // Start scrolled to the newest exam, which is the one people care about.
-  useEffect(() => {
-    const el = scrollRef.current;
-    if (el) el.scrollLeft = el.scrollWidth;
-  }, [points.length]);
-
-  const sel = selected !== null && selected < points.length ? selected : null;
-  const selectedPoint = sel !== null ? points[sel] : null;
 
   // Highest and lowest exam (first one if several tie). They get their own
   // marker and label on the line, so the extremes are obvious at a glance.
@@ -56,48 +38,29 @@ export function ExamScoreTrendChart({ exams }: { exams: Exam[] }) {
 
     const isHigh = hasSpread && index === highIndex;
     const isLow = hasSpread && index === lowIndex;
-    const isSelected = index === sel;
-    const color = isHigh ? c.forest : isLow ? c.rose : c.accent;
-    const value = points[index].percentage;
-    const anchor = index >= points.length * 0.75 ? 'end' : index <= points.length * 0.15 ? 'start' : 'middle';
 
+    if (!isHigh && !isLow) {
+      return <circle key={`dot-${index}`} cx={cx} cy={cy} r={3.5} fill={c.accent} />;
+    }
+
+    const color = isHigh ? c.forest : c.rose;
+    const value = points[index].percentage;
+    // keep the label inside the chart near the left and right edges
+    const anchor = index >= points.length * 0.75 ? 'end' : index <= points.length * 0.15 ? 'start' : 'middle';
     return (
-      <g
-        key={`dot-${index}`}
-        style={{ cursor: 'pointer' }}
-        onClick={() => setSelected(isSelected ? null : index)}
-      >
-        {/* generous invisible hit area so dots are easy to tap */}
-        <circle cx={cx} cy={cy} r={18} fill="transparent" pointerEvents="all" />
-        {(isHigh || isLow) && <circle cx={cx} cy={cy} r={11} fill={color} opacity={0.18} />}
-        {isSelected && (
-          <circle cx={cx} cy={cy} r={13} fill="none" stroke={color} strokeWidth={2} opacity={0.9} />
-        )}
-        <circle
-          cx={cx}
-          cy={cy}
-          r={isHigh || isLow || isSelected ? 6 : 3.5}
+      <g key={`dot-${index}`}>
+        <circle cx={cx} cy={cy} r={11} fill={color} opacity={0.18} />
+        <circle cx={cx} cy={cy} r={6} fill={color} stroke={c.surface} strokeWidth={2} />
+        <text
+          x={cx}
+          y={isHigh ? cy - 16 : cy + 26}
+          textAnchor={anchor}
+          fontSize={12}
+          fontWeight={700}
           fill={color}
-          stroke={c.surface}
-          strokeWidth={isHigh || isLow || isSelected ? 2 : 0}
-        />
-        {(isHigh || isLow) && (
-          <text
-            x={cx}
-            y={isHigh ? cy - 18 : cy + 28}
-            textAnchor={anchor}
-            fontSize={12}
-            fontWeight={700}
-            fill={color}
-          >
-            {isHigh ? 'High' : 'Low'} {value}%
-          </text>
-        )}
-        {isSelected && !isHigh && !isLow && (
-          <text x={cx} y={cy - 18} textAnchor={anchor} fontSize={12} fontWeight={700} fill={color}>
-            {value}%
-          </text>
-        )}
+        >
+          {isHigh ? 'High' : 'Low'} {value}%
+        </text>
       </g>
     );
   }
@@ -125,103 +88,47 @@ export function ExamScoreTrendChart({ exams }: { exams: Exam[] }) {
         />
       ) : (
         <>
+          {/* Explicit, plain-language axis key — in addition to the chart's
+              own axis labels below, since small on-screen axis titles are
+              easy to miss. */}
           <p className="mb-2 text-xs text-ink-faint">
-            X-axis: exam date (chronological) · Y-axis: score as a percentage · Tap a dot for its result
+            X-axis: exam date (chronological) · Y-axis: score as a percentage
           </p>
-
-          <div className="flex">
-            {/* Fixed score axis, so it stays visible while the chart scrolls. */}
-            <div className="shrink-0" style={{ width: Y_AXIS_WIDTH + 4 }}>
-              <LineChart
-                width={Y_AXIS_WIDTH + 4}
-                height={CHART_HEIGHT}
-                data={points}
-                margin={{ top: 26, right: 0, left: 4, bottom: 20 }}
-              >
-                <XAxis dataKey="label" height={X_AXIS_HEIGHT} tick={false} axisLine={false} tickLine={false} />
-                <YAxis
-                  domain={[0, 100]}
-                  stroke={c.faint}
-                  fontSize={12}
-                  tickLine={false}
-                  axisLine={false}
-                  width={Y_AXIS_WIDTH}
-                  label={{ value: 'Score (%)', angle: -90, position: 'insideLeft', fill: c.faint, fontSize: 11 }}
-                />
-              </LineChart>
-            </div>
-
-            {/* Sideways-scrolling plot area. */}
-            <div
-              ref={scrollRef}
-              className="min-w-0 flex-1 overflow-x-auto overscroll-x-contain"
-              style={{ scrollbarWidth: 'thin', WebkitOverflowScrolling: 'touch' }}
-            >
-              <div style={{ width: points.length * POINT_WIDTH, minWidth: '100%' }}>
-                <ResponsiveContainer width="100%" height={CHART_HEIGHT}>
-                  <LineChart data={points} margin={{ top: 26, right: 28, left: 8, bottom: 20 }}>
-                    <CartesianGrid strokeDasharray="2 4" stroke={c.border} vertical={false} />
-                    <XAxis
-                      dataKey="label"
-                      stroke={c.faint}
-                      fontSize={12}
-                      tickLine={false}
-                      interval={0}
-                      height={X_AXIS_HEIGHT}
-                    />
-                    <YAxis domain={[0, 100]} hide />
-                    <Tooltip
-                      formatter={(value: number) => [`${value}%`, 'Score']}
-                      labelFormatter={(_: unknown, payload: unknown) => {
-                        const items = payload as Array<{ payload?: { name?: string } }> | undefined;
-                        return items?.[0]?.payload?.name ?? '';
-                      }}
-                      contentStyle={{
-                        background: c.surface,
-                        border: `1px solid ${c.border}`,
-                        borderRadius: 8,
-                        fontSize: 12,
-                        color: c.ink
-                      }}
-                    />
-                    <Line
-                      type="monotone"
-                      dataKey="percentage"
-                      stroke={c.accent}
-                      strokeWidth={2.5}
-                      dot={renderDot}
-                      activeDot={false}
-                      isAnimationActive={false}
-                    />
-                  </LineChart>
-                </ResponsiveContainer>
-              </div>
-            </div>
-          </div>
-
-          <div className="mt-2 rounded-control border border-border px-3 py-2.5">
-            {selectedPoint ? (
-              <div className="flex items-center justify-between gap-3">
-                <div className="min-w-0">
-                  <p className="truncate text-sm font-medium text-ink">{selectedPoint.name}</p>
-                  <p className="text-xs text-ink-muted">{formatDate(selectedPoint.date)}</p>
-                </div>
-                <div className="flex items-center gap-3">
-                  <p className="font-serif text-3xl leading-none tracking-tight text-accent">
-                    {selectedPoint.percentage}%
-                  </p>
-                  <button
-                    onClick={() => setSelected(null)}
-                    className="rounded-control px-2 py-1 text-xs font-semibold text-ink-muted hover:bg-accent/10"
-                  >
-                    Clear
-                  </button>
-                </div>
-              </div>
-            ) : (
-              <p className="text-xs text-ink-faint">Tap any dot to see that exam's result here and on the graph.</p>
-            )}
-          </div>
+          <ResponsiveContainer width="100%" height={260}>
+            <LineChart data={points} margin={{ top: 26, right: 24, left: 4, bottom: 20 }}>
+              <CartesianGrid strokeDasharray="2 4" stroke={c.border} vertical={false} />
+              <XAxis
+                dataKey="label"
+                stroke={c.faint}
+                fontSize={12}
+                tickLine={false}
+                label={{ value: 'Exam date', position: 'insideBottom', offset: -12, fill: c.faint, fontSize: 11 }}
+              />
+              <YAxis
+                domain={[0, 100]}
+                stroke={c.faint}
+                fontSize={12}
+                tickLine={false}
+                width={44}
+                label={{ value: 'Score (%)', angle: -90, position: 'insideLeft', fill: c.faint, fontSize: 11 }}
+              />
+              <Tooltip
+                formatter={(value: number) => [`${value}%`, 'Score']}
+                labelFormatter={(_: unknown, payload: unknown) => {
+                  const items = payload as Array<{ payload?: { name?: string } }> | undefined;
+                  return items?.[0]?.payload?.name ?? '';
+                }}
+                contentStyle={{
+                  background: c.surface,
+                  border: `1px solid ${c.border}`,
+                  borderRadius: 8,
+                  fontSize: 12,
+                  color: c.ink
+                }}
+              />
+              <Line type="monotone" dataKey="percentage" stroke={c.accent} strokeWidth={2.5} dot={renderDot} />
+            </LineChart>
+          </ResponsiveContainer>
 
           {high && low && (
             <div className="mt-3 grid grid-cols-2 divide-x divide-border border-t border-border pt-3">
