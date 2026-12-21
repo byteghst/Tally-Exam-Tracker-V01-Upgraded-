@@ -1,5 +1,6 @@
 import { useEffect } from 'react';
-import { Navigate, Outlet } from 'react-router-dom';
+import { Navigate, Outlet, useLocation } from 'react-router-dom';
+import { Capacitor } from '@capacitor/core';
 import { MotionConfig } from 'framer-motion';
 import { Sidebar } from './Sidebar';
 import { BottomNav } from './BottomNav';
@@ -23,6 +24,7 @@ import { loadOutboxCount } from '@/lib/outbox';
 
 export function AppShell() {
   const { session, initializing, user } = useAuthStore();
+  const { pathname } = useLocation();
 
   const examStore = useExamStore();
   const configStore = useExamConfigStore();
@@ -70,7 +72,10 @@ export function AppShell() {
   }
 
   if (!session) {
-    return <Navigate to="/login" replace />;
+    // A first visit to the website gets the introduction page. The Android app
+    // and the installed web app open straight on sign-in.
+    const installed = Capacitor.isNativePlatform() || window.matchMedia('(display-mode: standalone)').matches;
+    return <Navigate to={pathname === '/' && !installed ? '/welcome' : '/login'} replace />;
   }
 
   return (

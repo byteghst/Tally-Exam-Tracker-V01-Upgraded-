@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { ScoreMountain } from '@/components/features/auth/ScoreMountain';
-import { Navigate } from 'react-router-dom';
+import { Link, Navigate, useSearchParams } from 'react-router-dom';
 import { Input } from '@/components/ui/Input';
 import { Button } from '@/components/ui/Button';
 import { TallyMark } from '@/components/ui/TallyMark';
@@ -8,7 +8,8 @@ import { useAuthStore } from '@/store/authStore';
 
 export function Login() {
   const { session, initializing, signIn, signUp } = useAuthStore();
-  const [mode, setMode] = useState<'signIn' | 'signUp'>('signIn');
+  const [params] = useSearchParams();
+  const [mode, setMode] = useState<'signIn' | 'signUp'>(params.get('mode') === 'signup' ? 'signUp' : 'signIn');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState<string | null>(null);
@@ -120,6 +121,9 @@ export function Login() {
               {submitting ? 'Please wait…' : isSignIn ? 'Sign in' : 'Create account'}
             </Button>
           </form>
+          <Link to="/welcome" className="mt-6 block text-center text-sm font-semibold text-accent-ink">
+            About Tally
+          </Link>
         </div>
       </main>
     </div>

@@ -1,6 +1,7 @@
 import { createBrowserRouter, Navigate } from 'react-router-dom';
 import { AppShell } from '@/components/layout/AppShell';
 import { Login } from '@/pages/Login';
+import { Landing } from '@/pages/Landing';
 import { Dashboard } from '@/pages/Dashboard';
 import { Exams } from '@/pages/Exams';
 import { ExamDetail } from '@/pages/ExamDetail';
@@ -15,6 +16,7 @@ import { RouteError } from '@/components/layout/RouteError';
 
 export const router = createBrowserRouter(
   [
+    { path: '/welcome', element: <Landing />, errorElement: <RouteError /> },
     { path: '/login', element: <Login />, errorElement: <RouteError /> },
     {
       path: '/',
