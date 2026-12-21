@@ -1,11 +1,10 @@
 import { useState } from 'react';
+import { motion } from 'framer-motion';
+import { ScoreMountain } from '@/components/features/auth/ScoreMountain';
 import { Navigate } from 'react-router-dom';
 import { Input } from '@/components/ui/Input';
 import { Button } from '@/components/ui/Button';
-import { GlassCard } from '@/components/ui/GlassCard';
-import { TallyStrokes } from '@/components/ui/TallyStrokes';
 import { TallyMark } from '@/components/ui/TallyMark';
-import { Rise, SplitWords, Stagger } from '@/components/motion/Reveal';
 import { useAuthStore } from '@/store/authStore';
 
 export function Login() {
@@ -16,6 +15,7 @@ export function Login() {
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
 
   if (initializing) return null;
   if (session) return <Navigate to="/dashboard" replace />;
@@ -42,67 +42,84 @@ export function Login() {
     }
   }
 
+  const isSignIn = mode === 'signIn';
+
   return (
-    <div className="relative min-h-dvh overflow-hidden bg-surface">
-      <Stagger className="relative mx-auto flex min-h-dvh max-w-md flex-col justify-center px-6 py-12" stagger={0.1}>
-        <Rise>
-          <TallyMark size={56} />
-        </Rise>
+    <div className="min-h-dvh bg-surface">
+      <div className="mx-auto flex min-h-dvh max-w-md flex-col">
+        <header className="relative h-[42dvh] min-h-[19rem] overflow-hidden bg-[#141B45] sm:mt-6 sm:rounded-t-[2rem]">
+          <ScoreMountain className="absolute inset-x-0 bottom-0 h-[68%] w-full" />
+          <div className="relative px-6 pt-[calc(env(safe-area-inset-top,0px)+1.5rem)]">
+            <div className="flex items-center gap-3">
+              <TallyMark size={44} animate />
+              <span className="font-serif text-2xl text-white">Tally</span>
+            </div>
+            <h1 className="mt-5 font-serif text-[clamp(2rem,10vw,2.75rem)] leading-none text-white">
+              {isSignIn ? 'Welcome back.' : 'Start climbing.'}
+            </h1>
+            <p className="mt-2 text-sm text-white/75">
+              {isSignIn ? 'Sign in to sync across your devices.' : 'Create an account to track every exam.'}
+            </p>
+          </div>
+        </header>
 
-        <h1 className="mt-8 font-serif text-[clamp(3rem,15vw,4.5rem)] leading-[0.95] text-ink">
-          <SplitWords text={mode === 'signIn' ? 'Welcome back.' : 'Let’s begin.'} />
-        </h1>
+        <main className="relative -mt-6 flex-1 rounded-t-[2rem] bg-surface px-6 pb-8 pt-6">
+          <div role="group" aria-label="Account" className="grid grid-cols-2 rounded-full bg-surface-container-highest p-1">
+            {(['signIn', 'signUp'] as const).map((m) => (
+              <button
+                key={m}
+                type="button"
+                aria-pressed={mode === m}
+                onClick={() => {
+                  setMode(m);
+                  setError(null);
+                  setNotice(null);
+                }}
+                className={`relative h-11 rounded-full text-sm font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent ${mode === m ? 'text-accent-on' : 'text-ink-muted'}`}
+              >
+                {mode === m && <motion.span layoutId="auth-pill" className="absolute inset-0 rounded-full bg-accent" />}
+                <span className="relative">{m === 'signIn' ? 'Sign in' : 'Sign up'}</span>
+              </button>
+            ))}
+          </div>
 
-        <Rise as="p" className="mt-3 text-base text-ink-muted">
-          {mode === 'signIn' ? 'Sign in to sync across your devices.' : 'Create an account to get started.'}
-        </Rise>
-
-        <Rise className="mt-5">
-          <TallyStrokes value={15} />
-        </Rise>
-
-        <Rise className="mt-6">
-          <GlassCard variant="elevated" className="p-6">
-            <form onSubmit={handleSubmit} className="space-y-4">
-              <Input
-                label="Email"
-                type="email"
-                autoComplete="email"
-                required
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-              />
+          <form onSubmit={handleSubmit} className="mt-6 space-y-4">
+            <Input
+              label="Email"
+              type="email"
+              autoComplete="email"
+              required
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+            />
+            <div className="relative">
               <Input
                 label="Password"
-                type="password"
-                autoComplete={mode === 'signIn' ? 'current-password' : 'new-password'}
+                type={showPassword ? 'text' : 'password'}
+                autoComplete={isSignIn ? 'current-password' : 'new-password'}
                 minLength={6}
                 required
+                className="w-full pr-16"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
               />
-              {error && <p className="text-sm text-danger">{error}</p>}
-              {notice && <p className="text-sm font-medium text-forest">{notice}</p>}
-              <Button type="submit" size="lg" className="w-full" loading={submitting}>
-                {submitting ? 'Please wait…' : mode === 'signIn' ? 'Sign in' : 'Create account'}
-              </Button>
-            </form>
-          </GlassCard>
-
-          <Button
-            type="button"
-            variant="ghost"
-            className="mt-3 w-full"
-            onClick={() => {
-              setMode(mode === 'signIn' ? 'signUp' : 'signIn');
-              setError(null);
-              setNotice(null);
-            }}
-          >
-            {mode === 'signIn' ? "Don't have an account? Sign up" : 'Already have an account? Sign in'}
-          </Button>
-        </Rise>
-      </Stagger>
+              <button
+                type="button"
+                onClick={() => setShowPassword((v) => !v)}
+                className="absolute bottom-0 right-1 h-14 px-3 text-sm font-semibold text-accent-ink"
+              >
+                {showPassword ? 'Hide' : 'Show'}
+              </button>
+            </div>
+            {!isSignIn && <p className="text-sm text-ink-muted">Use at least 6 characters.</p>}
+            {error && <p role="alert" className="text-sm text-danger">{error}</p>}
+            {notice && <p role="status" className="text-sm font-medium text-forest">{notice}</p>}
+            <Button type="submit" size="lg" className="w-full" loading={submitting}>
+              {submitting ? 'Please wait…' : isSignIn ? 'Sign in' : 'Create account'}
+            </Button>
+          </form>
+        </main>
+      </div>
     </div>
   );
 }
