@@ -1,10 +1,10 @@
 import { useEffect, useState } from 'react';
-import { NavLink } from 'react-router-dom';
+import { NavLink, useLocation } from 'react-router-dom';
 import { AnimatePresence, motion, useIsPresent } from 'framer-motion';
 import { MoreHorizontal } from 'lucide-react';
 import { clsx } from 'clsx';
 import { NAV_ITEMS } from './navConfig';
-import { EASE_OUT, EASE_SPATIAL, spring } from '@/lib/motion';
+import { EASE_OUT, EASE_SPATIAL } from '@/lib/motion';
 
 /** Dims the page behind the open More bar. Ignores touches the moment it starts fading out. */
 function Scrim({ onClick }: { onClick: () => void }) {
@@ -26,6 +26,11 @@ export function BottomNav() {
   const [moreOpen, setMoreOpen] = useState(false);
   const primary = NAV_ITEMS.filter((i) => i.primary);
   const secondary = NAV_ITEMS.filter((i) => !i.primary);
+  const { pathname } = useLocation();
+  // Slot under the highlight: a primary tab, or the More button after them. -1 hides it.
+  const activeSlot = moreOpen
+    ? primary.length
+    : primary.findIndex((i) => pathname === i.path || pathname.startsWith(`${i.path}/`));
 
   useEffect(() => {
     if (!moreOpen) return;
@@ -86,7 +91,19 @@ export function BottomNav() {
           )}
         </AnimatePresence>
 
-        <div className="mx-auto flex w-full max-w-md items-stretch">
+        <div className="relative mx-auto flex w-full max-w-md items-stretch">
+          <span
+            aria-hidden
+            data-pill
+            className="pointer-events-none absolute left-0 top-2.5 flex justify-center transition-[transform,opacity] duration-200 ease-emphasized"
+            style={{
+              width: `${100 / (primary.length + 1)}%`,
+              transform: `translateX(${Math.max(activeSlot, 0) * 100}%)`,
+              opacity: activeSlot < 0 ? 0 : 1
+            }}
+          >
+            <span className="h-8 w-16 max-w-full rounded-full bg-accent-soft" />
+          </span>
           {primary.map((item) => (
             <NavLink
               key={item.path}
@@ -101,13 +118,6 @@ export function BottomNav() {
             >
               {({ isActive }) => (
                 <>
-                  {isActive && !moreOpen && (
-                    <motion.span
-                      layoutId="bottom-nav-indicator"
-                      transition={spring}
-                      className="absolute inset-x-0 top-2.5 mx-auto h-8 w-16 max-w-full rounded-full bg-accent-soft"
-                    />
-                  )}
                   <item.icon
                     size={22}
                     strokeWidth={isActive ? 2.3 : 1.8}
@@ -131,7 +141,6 @@ export function BottomNav() {
               moreOpen ? 'text-ink' : 'text-ink-muted active:text-ink'
             )}
           >
-            {moreOpen && <span className="absolute inset-x-0 top-2.5 mx-auto h-8 w-16 max-w-full rounded-full bg-secondary-container" />}
             <MoreHorizontal
               size={22}
               strokeWidth={moreOpen ? 2.4 : 1.9}

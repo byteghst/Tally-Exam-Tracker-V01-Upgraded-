@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { motion } from 'framer-motion';
 import { Plus } from 'lucide-react';
 import { clsx } from 'clsx';
 import { Button } from '@/components/ui/Button';
@@ -19,7 +18,6 @@ import { describeCountdown, formatDate, isPast, parseISODate } from '@/lib/dates
 import { targetTime } from '@/lib/countdown';
 import { formatTime12 } from '@/lib/deadlineFormat';
 import { sortExamsByDateTime } from '@/lib/examSort';
-import { spring } from '@/lib/motion';
 import type { Exam, ExamType } from '@/types';
 
 const FILTERS: Array<{ label: string; value: ExamType | 'all' }> = [
@@ -100,7 +98,17 @@ export function Exams() {
 
       {nextExam && <NextExamBanner exam={nextExam} />}
 
-      <Rise className="flex gap-1 border-b border-outline-variant">
+      <Rise className="relative flex border-b border-outline-variant">
+        <span
+          aria-hidden
+          className="pointer-events-none absolute -bottom-px left-0 h-[3px] px-2 transition-transform duration-200 ease-emphasized"
+          style={{
+            width: `${100 / FILTERS.length}%`,
+            transform: `translateX(${FILTERS.findIndex((f) => f.value === filter) * 100}%)`
+          }}
+        >
+          <span className="block h-full rounded-full bg-accent" />
+        </span>
         {FILTERS.map((f) => {
           const active = filter === f.value;
           return (
@@ -115,9 +123,6 @@ export function Exams() {
             >
               <span>{f.label}</span>
               <span className="text-xs tabular-nums text-ink-faint">{countOf(f.value)}</span>
-              {active && (
-                <motion.span layoutId="exam-filter" transition={spring} className="absolute inset-x-2 -bottom-px h-[3px] rounded-full bg-accent" />
-              )}
             </button>
           );
         })}

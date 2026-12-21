@@ -1,8 +1,5 @@
-import { useId } from 'react';
-import { motion } from 'framer-motion';
 import { Check } from 'lucide-react';
 import { clsx } from 'clsx';
-import { spring } from '@/lib/motion';
 
 export interface SegmentedOption<T extends string> {
   value: T;
@@ -26,11 +23,22 @@ interface SegmentedProps<T extends string> {
  * and shows a check.
  */
 export function Segmented<T extends string>({ options, value, onChange, label, className }: SegmentedProps<T>) {
-  const groupId = useId();
+  const activeIndex = options.findIndex((o) => o.value === value);
+  const activeColor = options[activeIndex]?.color ?? 'bg-secondary-container';
   return (
     <div className="flex flex-col gap-2" role="group" aria-label={label}>
       {label && <p className="eyebrow">{label}</p>}
-      <div className={clsx('flex gap-1 rounded-full bg-surface-container-highest p-1', className)}>
+      <div className={clsx('relative flex gap-1 rounded-full bg-surface-container-highest p-1', className)}>
+        {activeIndex >= 0 && (
+          <span
+            aria-hidden
+            className={clsx('pointer-events-none absolute bottom-1 left-1 top-1 rounded-full transition-transform duration-200 ease-emphasized', activeColor)}
+            style={{
+              width: `calc((100% - ${8 + (options.length - 1) * 4}px) / ${options.length})`,
+              transform: `translateX(calc(${activeIndex * 100}% + ${activeIndex * 4}px))`
+            }}
+          />
+        )}
         {options.map((option) => {
           const active = option.value === value;
           const solid = option.color && option.color !== 'bg-accent' ? 'text-solid-on' : 'text-accent-on';
@@ -42,18 +50,11 @@ export function Segmented<T extends string>({ options, value, onChange, label, c
               aria-pressed={active}
               onClick={() => onChange(option.value)}
               className={clsx(
-                'relative flex flex-1 items-center justify-center gap-1.5 rounded-full px-3 py-2.5 text-label-lg capitalize transition-colors duration-300 ease-effects',
+                'relative flex min-w-0 flex-1 items-center justify-center gap-1.5 rounded-full px-3 py-2.5 text-label-lg capitalize transition-colors duration-300 ease-effects',
                 'disabled:pointer-events-none disabled:opacity-35',
                 active ? (option.color ? solid : 'text-secondary-on-container') : 'text-ink-muted hover:text-ink'
               )}
             >
-              {active && (
-                <motion.span
-                  layoutId={groupId}
-                  transition={spring}
-                  className={clsx('absolute inset-0 rounded-full', option.color ?? 'bg-secondary-container')}
-                />
-              )}
               {active && <Check size={15} strokeWidth={3} className="relative shrink-0" />}
               <span className="relative">{option.label}</span>
             </button>
