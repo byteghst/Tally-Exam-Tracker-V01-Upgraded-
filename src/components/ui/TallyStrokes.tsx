@@ -4,13 +4,16 @@
  */
 const MAX_DRAWN = 30;
 
+// Same geometry as the app logo (TallyMark): square-ended bars, one flat orange slash.
+const BARS = [[376, 92], [515, 89], [651, 88], [787, 91]] as const;
+
 function Bundle({ count }: { count: number }) {
   return (
-    <svg width="40" height="34" viewBox="0 0 40 34" className="shrink-0" fill="none" strokeLinecap="round">
-      {Array.from({ length: Math.min(count, 4) }, (_, i) => (
-        <path key={i} d={`M${7 + i * 8} 4 L${7 + i * 8} 30`} className="stroke-ink" strokeWidth="3" />
+    <svg width="44" height="36" viewBox="236 304 782 635" className="shrink-0" aria-hidden focusable="false">
+      {BARS.slice(0, Math.min(count, 4)).map(([x, width]) => (
+        <rect key={x} x={x} y={316} width={width} height={611} className="fill-ink" />
       ))}
-      {count === 5 && <path d="M2 27 L38 7" className="stroke-ink" strokeWidth="3" />}
+      {count === 5 && <polygon points="248,702 1006,374 1006,474 248,801" fill="#FE5018" />}
     </svg>
   );
 }
