@@ -1,11 +1,9 @@
 import { useState } from 'react';
 import { NavLink } from 'react-router-dom';
-import { motion } from 'framer-motion';
 import { PanelLeftClose, PanelLeftOpen } from 'lucide-react';
 import { clsx } from 'clsx';
 import { TallyMark } from '@/components/ui/TallyMark';
 import { NAV_ITEMS } from './navConfig';
-import { spring } from '@/lib/motion';
 
 /**
  * Material 3 Expressive navigation rail / drawer for wide screens. Collapsed it
@@ -44,11 +42,7 @@ export function Sidebar() {
             {({ isActive }) => (
               <>
                 {isActive && (
-                  <motion.span
-                    layoutId="sidebar-indicator"
-                    transition={spring}
-                    className="absolute inset-0 rounded-full bg-secondary-container"
-                  />
+                  <span aria-hidden className="absolute inset-0 rounded-full bg-secondary-container" />
                 )}
                 <item.icon
                   size={22}

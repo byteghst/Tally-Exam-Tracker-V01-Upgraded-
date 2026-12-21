@@ -249,18 +249,18 @@ body {
   animation: toast-in 320ms var(--ease-spatial);
 }
 
+/* Opacity only: a transform on the page would become the anchor for the fixed
+   buttons inside it, and they would jump while it runs. */
 @keyframes page-fade-in {
   from {
     opacity: 0;
-    transform: translateY(6px);
   }
   to {
     opacity: 1;
-    transform: translateY(0);
   }
 }
 .page-transition {
-  animation: page-fade-in 360ms var(--ease-spatial);
+  animation: page-fade-in 220ms var(--ease-effects);
 }
 
 /* A slow drift for the soft colour blobs behind hero cards. */
