@@ -97,10 +97,10 @@ export function Section({
   return (
     <motion.section variants={rise} className={className}>
       <div className="flex items-baseline justify-between gap-3">
-        <p className="text-title-md text-ink">{label}</p>
+        <h2 className="font-serif text-title-lg text-ink">{label}</h2>
         {aside}
       </div>
-      <div className={clsx('mt-4', card && 'rounded-card bg-surface-container-high p-6')}>{children}</div>
+      <div className={clsx('mt-4', card && 'sheet-paper p-5')}>{children}</div>
     </motion.section>
   );
 }

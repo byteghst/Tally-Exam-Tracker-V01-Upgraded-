@@ -125,7 +125,7 @@ export function ExamDetail() {
           {exam.type} exam · {formatDate(exam.date)}
           {exam.startTime ? ` · ${formatTime12(exam.startTime)}` : ''}
         </p>
-        <h1 className="mt-3 font-serif text-[clamp(2.75rem,12vw,4.5rem)] leading-[0.95] tracking-tight text-ink">
+        <h1 className="mt-3 font-serif text-[clamp(2.25rem,10vw,3.75rem)] leading-[1.02] text-ink">
           {exam.name}
         </h1>
         <div className="mt-5 flex flex-wrap gap-2">
@@ -189,7 +189,7 @@ export function ExamDetail() {
       {exam.notes && (
         <Section label="Notes">
           <GlassCard className="p-5">
-            <p className="whitespace-pre-line font-serif text-xl italic leading-snug text-ink">{exam.notes}</p>
+            <p className="whitespace-pre-line font-hand text-2xl leading-snug text-ink">{exam.notes}</p>
           </GlassCard>
         </Section>
       )}
@@ -226,7 +226,7 @@ function ScoreHero({
         <p className="mt-4 font-serif text-5xl leading-none tracking-tight text-ink">No result yet.</p>
       ) : (
         <>
-          <p className="mt-3 font-serif text-[clamp(5.5rem,30vw,9rem)] leading-[0.85] tracking-tight text-ink">
+          <p className="mt-3 font-serif text-[clamp(5rem,26vw,8rem)] leading-[0.85] text-danger">
             {animated}
             <span className="text-[0.45em] text-ink-faint">%</span>
           </p>

@@ -85,11 +85,12 @@ export default {
         accent: { DEFAULT: rgb('accent-ink') }
       },
       fontFamily: {
-        sans: ['"Google Sans Flex Variable"', '"Tiro Bangla"', 'system-ui', 'sans-serif'],
-        display: ['"Google Sans Flex Variable"', '"Tiro Bangla"', 'system-ui', 'sans-serif'],
-        numeric: ['"Google Sans Flex Variable"', '"Tiro Bangla"', 'system-ui', 'sans-serif'],
-        // Big headlines (the old editorial serif slot) now use the Expressive headline voice.
-        serif: ['"Google Sans Flex Variable"', '"Tiro Bangla"', 'system-ui', 'sans-serif']
+        sans: ['"Lexend Variable"', '"Anek Bangla Variable"', '"Tiro Bangla"', 'system-ui', 'sans-serif'],
+        display: ['"Bricolage Grotesque Variable"', '"Anek Bangla Variable"', 'system-ui', 'sans-serif'],
+        numeric: ['"Bricolage Grotesque Variable"', '"Anek Bangla Variable"', 'system-ui', 'sans-serif'],
+        serif: ['"Bricolage Grotesque Variable"', '"Anek Bangla Variable"', 'system-ui', 'sans-serif'],
+        quote: ['"Literata Variable"', '"Tiro Bangla"', 'Georgia', 'serif'],
+        hand: ['"Caveat Variable"', '"Anek Bangla Variable"', 'cursive']
       },
       // Material type scale. Use as text-title-md, text-display-lg ...
       fontSize: {
@@ -122,7 +123,8 @@ export default {
       },
       // Material elevation: soft shadows in the scheme's own shadow colour.
       boxShadow: {
-        soft: '0 1px 2px rgb(var(--shadow) / 0.1), 0 1px 3px 1px rgb(var(--shadow) / 0.06)',
+        soft: '0 1px 2px rgb(var(--shadow) / 0.06)',
+        key: '0 3px 0 0 rgb(var(--scrim) / 0.3)',
         raise: '0 1px 2px rgb(var(--shadow) / 0.12), 0 2px 6px 2px rgb(var(--shadow) / 0.08)',
         float: '0 4px 8px 3px rgb(var(--shadow) / 0.1), 0 1px 3px rgb(var(--shadow) / 0.14)',
         sheet: '0 -4px 24px -4px rgb(var(--shadow) / 0.22)',

@@ -58,53 +58,19 @@ All data is entered manually. Nothing is auto-graded, ranked or inferred. Derive
 
 ## Design system
 
-A soft tonal system on warm paper. Surfaces are distinguished by fill, corner radius and a diffuse shadow; the interface uses no outlines or divider lines. Form fields are filled, not underlined. There is no blur or translucency, and no blue or purple in the palette.
+The exercise book: white paper, ink text, ruled lines between rows, a highlighter behind page titles and a red pen for marks and anything late. Days left before an exam are drawn as tally strokes.
 
-### Palette
-
-| Role | Light | Dark | |
-|---|---|---|---|
-| Surface | `#F0EADE` | `#100E0C` | ![](https://img.shields.io/badge/-%20%20%20%20%20%20-F0EADE?style=flat-square) ![](https://img.shields.io/badge/-%20%20%20%20%20%20-100E0C?style=flat-square) |
-| Surface, raised | `#FDFBF7` | `#1F1C18` | ![](https://img.shields.io/badge/-%20%20%20%20%20%20-FDFBF7?style=flat-square) ![](https://img.shields.io/badge/-%20%20%20%20%20%20-1F1C18?style=flat-square) |
-| Ink | `#1C1814` | `#F5EEE3` | ![](https://img.shields.io/badge/-%20%20%20%20%20%20-1C1814?style=flat-square) ![](https://img.shields.io/badge/-%20%20%20%20%20%20-F5EEE3?style=flat-square) |
-| **Persimmon** (primary accent) | `#D94F2D` | `#FF7A54` | ![](https://img.shields.io/badge/-%20%20%20%20%20%20-D94F2D?style=flat-square) ![](https://img.shields.io/badge/-%20%20%20%20%20%20-FF7A54?style=flat-square) |
-| Persimmon, soft | `#F9E3D8` | `#3E2118` | ![](https://img.shields.io/badge/-%20%20%20%20%20%20-F9E3D8?style=flat-square) ![](https://img.shields.io/badge/-%20%20%20%20%20%20-3E2118?style=flat-square) |
-| Forest (done, success) | `#2F7D5B` | `#5FC092` | ![](https://img.shields.io/badge/-%20%20%20%20%20%20-2F7D5B?style=flat-square) ![](https://img.shields.io/badge/-%20%20%20%20%20%20-5FC092?style=flat-square) |
-| Saffron (weekly, medium priority) | `#C98B12` | `#F2B84B` | ![](https://img.shields.io/badge/-%20%20%20%20%20%20-C98B12?style=flat-square) ![](https://img.shields.io/badge/-%20%20%20%20%20%20-F2B84B?style=flat-square) |
-| Rose (lowest result) | `#C9486B` | `#F07496` | ![](https://img.shields.io/badge/-%20%20%20%20%20%20-C9486B?style=flat-square) ![](https://img.shields.io/badge/-%20%20%20%20%20%20-F07496?style=flat-square) |
-| Crimson (destructive, high priority) | `#A82038` | `#FF6B7D` | ![](https://img.shields.io/badge/-%20%20%20%20%20%20-A82038?style=flat-square) ![](https://img.shields.io/badge/-%20%20%20%20%20%20-FF6B7D?style=flat-square) |
-
-Colours, radii and shadow tones are CSS variables in `src/styles/globals.css`, exposed to Tailwind through `tailwind.config.ts`.
-
-### Components
-
-| Primitive | Behaviour |
-|---|---|
-| `GlassCard` | Raised, borderless panel with a soft shadow. The `accented` variant uses the soft accent fill. (The name is retained from an earlier design.) |
-| `Section` | Titled block; `card` wraps the content in a raised panel. |
-| `Input`, `Select`, `Textarea` | Filled fields with a focus ring in the accent colour. |
-| `Segmented` | Tinted track with a sliding raised selection. |
-| `Sheet` | Bottom sheet on mobile, dialog on desktop. |
-| `LiveCountdown` | Inline or tiled countdown driven by a single shared one-second clock (`useNow`). |
-
-### Typography
+Colours are generated from one "ink" seed chosen in Settings → Appearance (default: Fountain pen) by `src/lib/theme/engine.ts`. Surfaces stay near-neutral paper in every palette, in light, dark and true black.
 
 | Face | Use |
 |---|---|
-| Instrument Serif | Display type: greetings, countdowns, page and sheet titles |
-| Fraunces | Secondary headings, share and report images |
-| Plus Jakarta Sans | Interface and body text |
-| Space Grotesk | Numerals: scores, timers, statistics |
+| Bricolage Grotesque | Headlines and numbers |
+| Lexend | Interface and body text |
+| Literata Italic | Quote of the day |
+| Caveat | Short handwritten notes |
+| Anek Bangla | Bengali |
 
-Fonts are bundled through `@fontsource` and work offline. Tiro Bangla is the Bengali fallback in every stack.
-
-### Motion
-
-Framer Motion. Screens reveal sequentially, counters animate, and the active navigation pill slides between tabs. Only `transform` and `opacity` are animated. Reduced-motion system preferences are honoured.
-
-### Identity
-
-The logo, Android adaptive-icon layers and launch screen are generated from a single drawing by `scripts/build-icons.mjs` before each build. On Android the system bars follow the app's surface colour and invert for dark mode. The animated Tally mark serves as the loading indicator, including the boot screen shown before the app's code has loaded.
+Fonts are bundled through `@fontsource` and work offline. Share cards and PDF reports keep their own fonts.
 
 ---
 

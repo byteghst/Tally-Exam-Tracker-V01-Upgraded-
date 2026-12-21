@@ -26,10 +26,9 @@ function writeCache(q: LatestQuote): void {
 
 /** Longer quotes get a slightly smaller size so they always sit comfortably. */
 function sizeFor(text: string): string {
-  if (text.length > 220) return 'text-[1.5rem] leading-[1.25]';
-  if (text.length > 140) return 'text-[1.8rem] leading-[1.2]';
-  if (text.length > 70) return 'text-[2.2rem] leading-[1.15]';
-  return 'text-[2.7rem] leading-[1.1]';
+  if (text.length > 220) return 'text-[1.15rem] leading-[1.6]';
+  if (text.length > 100) return 'text-[1.35rem] leading-[1.55]';
+  return 'text-[1.65rem] leading-[1.5]';
 }
 
 /**
@@ -65,9 +64,9 @@ export function DailyQuote() {
   if (!quote) {
     return (
       <Rise>
-        <div className="rounded-card bg-surface-container-highest p-6">
-          <p className="eyebrow">Quote of the day</p>
-          <p className="mt-4 font-serif text-headline-md italic text-ink-muted">
+        <div className="border-l-4 border-l-danger py-1 pl-4">
+          <p className="text-label-lg text-ink-muted">Quote of the day</p>
+          <p className="mt-2 font-quote text-lg italic text-ink-muted">
             {loaded ? 'Today\u2019s quote will appear here.' : '\u00a0'}
           </p>
         </div>
@@ -83,44 +82,27 @@ export function DailyQuote() {
         type="button"
         onClick={() => void openLatest()}
         aria-label={`Quote of the day by ${quote.author}. Open`}
-        className="group relative block w-full overflow-hidden rounded-card bg-tertiary-container p-6 text-left text-tertiary-on-container transition-transform duration-300 ease-spatial active:scale-[0.98]"
+        className="group block w-full border-l-4 border-l-danger py-1 pl-4 text-left"
       >
-        {/* the oversized opening mark, a quiet watermark behind the text */}
-        <span
-          aria-hidden
-          className="pointer-events-none absolute -left-1 -top-6 select-none font-serif text-[9rem] font-bold leading-none text-tertiary/25"
-        >
-          &ldquo;
+        <span className="flex items-baseline justify-between gap-3">
+          <span className="text-label-lg text-ink-muted">Quote of the day</span>
+          <span className="font-hand text-xl text-ink-muted">{day}</span>
         </span>
-
-        <div className="relative">
-          <div className="flex items-center justify-between">
-            <p className="text-label-md opacity-70">
-              Quote of the day
-            </p>
-            <p className="text-label-md opacity-60">{day}</p>
-          </div>
-
-          <p className={`mt-9 font-serif tracking-tight ${sizeFor(quote.quote)}`}>
-            {quote.quote}
-          </p>
-
-          <div className="mt-7 flex items-center gap-3">
-            <span className="h-1 w-8 rounded-full bg-tertiary" />
-            <p className="min-w-0 flex-1 truncate text-title-sm opacity-85">
-              {quote.author}
-            </p>
-            <span className="inline-flex shrink-0 items-center gap-1.5 text-label-lg opacity-70 transition-opacity group-hover:opacity-100">
-              {quote.cardUrl ? (
-                <>
-                  <ImageDown size={15} /> Card
-                </>
-              ) : (
-                <ArrowUpRight size={16} />
-              )}
-            </span>
-          </div>
-        </div>
+        <span className={`mt-2 block font-quote italic text-ink ${sizeFor(quote.quote)}`}>
+          <span className="marker">{quote.quote}</span>
+        </span>
+        <span className="mt-2 flex items-center justify-between gap-3">
+          <span className="min-w-0 truncate text-sm text-ink-muted">{quote.author}</span>
+          <span className="inline-flex shrink-0 items-center gap-1.5 text-label-lg text-accent">
+            {quote.cardUrl ? (
+              <>
+                <ImageDown size={15} /> Card
+              </>
+            ) : (
+              <ArrowUpRight size={16} />
+            )}
+          </span>
+        </span>
       </button>
     </Rise>
   );

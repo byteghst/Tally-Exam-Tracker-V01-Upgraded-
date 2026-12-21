@@ -18,8 +18,8 @@ export function Sidebar() {
   return (
     <aside
       className={clsx(
-        'sticky top-0 hidden h-screen shrink-0 flex-col bg-surface-container-low transition-[width] duration-500 ease-spatial md:flex',
-        collapsed ? 'w-[96px]' : 'w-[280px] rounded-r-[28px]'
+        'sticky top-0 hidden h-screen shrink-0 flex-col border-r border-r-outline-variant bg-surface-container-lowest transition-[width] duration-500 ease-spatial md:flex',
+        collapsed ? 'w-[96px]' : 'w-[280px] '
       )}
     >
       <div className={clsx('flex items-center gap-3 px-7 pb-4 pt-8', collapsed && 'justify-center px-0')}>

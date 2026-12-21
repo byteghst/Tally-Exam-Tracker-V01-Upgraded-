@@ -20,10 +20,10 @@ interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
  *   ghost     = text button   danger    = filled, error colours
  */
 export const buttonVariantClasses: Record<Variant, string> = {
-  primary: 'bg-accent text-accent-on',
+  primary: 'bg-accent text-accent-on shadow-key active:translate-y-[3px] active:shadow-none',
   secondary: 'bg-secondary-container text-secondary-on-container',
   tertiary: 'bg-tertiary-container text-tertiary-on-container',
-  outlined: 'border border-outline text-accent',
+  outlined: 'border border-ink text-ink',
   elevated: 'bg-surface-container-low text-accent shadow-soft',
   ghost: 'bg-transparent text-accent',
   danger: 'bg-danger text-solid-on'
@@ -31,9 +31,9 @@ export const buttonVariantClasses: Record<Variant, string> = {
 
 // Fully round at rest; the corners square off while pressed (shape morph).
 const sizeClasses: Record<Size, string> = {
-  sm: 'h-9 gap-1.5 px-4 text-label-lg rounded-[18px] active:rounded-[10px]',
-  md: 'h-11 gap-2 px-6 text-label-lg rounded-[22px] active:rounded-[12px]',
-  lg: 'h-14 gap-2 px-8 text-title-md rounded-[28px] active:rounded-[14px]'
+  sm: 'h-10 gap-1.5 px-4 text-label-lg rounded-control',
+  md: 'h-12 gap-2 px-6 text-label-lg rounded-control',
+  lg: 'h-14 gap-2 px-8 text-title-md rounded-control'
 };
 
 export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
@@ -45,8 +45,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
       className={clsx(
         // whitespace-nowrap + shrink-0: a label never wraps, and the button keeps its width next to a long title.
         'morph state-layer inline-flex shrink-0 select-none items-center justify-center whitespace-nowrap',
-        'active:scale-[0.97]',
-        'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-surface',
+                'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-surface',
         'disabled:pointer-events-none disabled:bg-ink/10 disabled:text-ink/40 disabled:shadow-none disabled:active:scale-100',
         buttonVariantClasses[variant],
         sizeClasses[size],

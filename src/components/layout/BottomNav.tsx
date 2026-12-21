@@ -42,9 +42,7 @@ export function BottomNav() {
 
       <nav
         className={clsx(
-          'fixed inset-x-0 bottom-0 z-40 w-full max-w-full overflow-visible bg-surface-container pb-safe-bottom md:hidden',
-          'transition-[border-radius] duration-300 ease-spatial',
-          !moreOpen && 'rounded-t-[28px]'
+          'fixed inset-x-0 bottom-0 z-40 w-full max-w-full overflow-visible border-t border-t-outline-variant bg-surface-container-lowest pb-safe-bottom md:hidden',
         )}
         aria-label="Primary"
       >
@@ -57,7 +55,7 @@ export function BottomNav() {
               animate={{ height: 'auto' }}
               exit={{ height: 0 }}
               transition={{ duration: 0.5, ease: EASE_SPATIAL }}
-              className="absolute inset-x-0 bottom-full overflow-hidden rounded-t-[28px] bg-surface-container"
+              className="absolute inset-x-0 bottom-full overflow-hidden rounded-t-card border-t border-t-outline-variant bg-surface-container-lowest"
             >
               <ul className="space-y-0.5 px-2 pb-1 pt-3">
                 {secondary.map((item, i) => (
@@ -107,7 +105,7 @@ export function BottomNav() {
                     <motion.span
                       layoutId="bottom-nav-indicator"
                       transition={spring}
-                      className="absolute inset-x-0 top-2.5 mx-auto h-8 w-16 max-w-full rounded-full bg-secondary-container"
+                      className="absolute inset-x-0 top-2.5 mx-auto h-8 w-16 max-w-full rounded-full bg-accent-soft"
                     />
                   )}
                   <item.icon
@@ -115,7 +113,7 @@ export function BottomNav() {
                     strokeWidth={isActive ? 2.3 : 1.8}
                     fill={isActive ? 'currentColor' : 'none'}
                     fillOpacity={isActive ? 0.2 : 0}
-                    className={clsx('relative mt-[5px] shrink-0 transition-colors', isActive && 'text-secondary-on-container')}
+                    className={clsx('relative mt-[5px] shrink-0 transition-colors', isActive && 'text-accent-on-soft')}
                   />
                   <span className={clsx('relative mt-1 block max-w-full whitespace-nowrap', isActive && 'font-bold')}>{item.label}</span>
                 </>
