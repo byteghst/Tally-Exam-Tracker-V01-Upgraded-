@@ -3,6 +3,7 @@ import { BarChart3, FileText } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { EmptyState } from '@/components/ui/Badge';
 import { GlassCard } from '@/components/ui/GlassCard';
+import { PageHeader } from '@/components/ui/PageHeader';
 import { PageLoader } from '@/components/ui/PageLoader';
 import { Rise, Stagger } from '@/components/motion/Reveal';
 import { ExamScoreTrendChart } from '@/components/features/analytics/ExamScoreTrendChart';
@@ -49,10 +50,7 @@ export function Analytics() {
   if (completedExams.length === 0) {
     return (
       <Stagger className="space-y-8 py-8">
-        <Rise as="header">
-          <p className="eyebrow">Insights</p>
-          <h1 className="mt-3 font-serif text-6xl leading-[0.9] tracking-tight text-ink">Analytics</h1>
-        </Rise>
+        <PageHeader title="Analytics" note="how your marks are moving" />
         {examsFirstLoad ? (
           <PageLoader label="Loading analytics" />
         ) : (
@@ -70,10 +68,7 @@ export function Analytics() {
 
   return (
     <Stagger className="space-y-8 py-8">
-      <Rise as="header">
-        <p className="eyebrow">Insights</p>
-        <h1 className="mt-3 font-serif text-6xl leading-[0.9] tracking-tight text-ink">Analytics</h1>
-      </Rise>
+      <PageHeader title="Analytics" note="how your marks are moving" />
 
       <Rise>
         <GlassCard className="flex items-center gap-4 p-4">

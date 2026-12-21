@@ -1,3 +1,4 @@
+import { PageHeader } from '@/components/ui/PageHeader';
 import { useCallback, useEffect, useState } from 'react';
 import { Bell, BellOff, LogOut, AlertTriangle, Quote, PenLine } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
@@ -199,10 +200,7 @@ export function Settings() {
 
   return (
     <Stagger className="space-y-8 py-8">
-      <Rise as="header">
-        <p className="eyebrow">Preferences</p>
-        <h1 className="mt-3 font-serif text-display-md text-ink">Settings</h1>
-      </Rise>
+      <PageHeader title="Settings" note="make it yours" />
 
       <Section label="Account" card>
         <p className="font-serif text-headline-sm italic text-ink">{user?.email}</p>

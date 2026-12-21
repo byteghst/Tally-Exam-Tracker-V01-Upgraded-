@@ -3,54 +3,40 @@
 @tailwind utilities;
 
 /* ---------------------------------------------------------------------------
-   Tally design system: Material 3 Expressive.
+   Tally design system: the exercise book.
 
-   Colour
-   - Every colour is a role from a generated Material scheme (primary, secondary,
-     tertiary, their containers, five surface-container tones, outline, error).
-     The values below are only the first-paint defaults (Violet, Expressive
-     style); src/lib/theme/engine.ts regenerates all of them live from the
-     palette, style, contrast and dark/light choices in Settings → Appearance.
-   - Roles keep the names the app already used (accent = primary, accent-soft =
-     primary container, ink = on-surface, surface-raised = surface container)
-     and gain the full Material set (see tailwind.config.ts).
+   White paper, ink text, hairline rules, highlighter fills and a red pen for
+   marks and anything late. Countdowns are drawn as tally strokes.
+   src/lib/theme/engine.ts regenerates the colours from Settings → Appearance;
+   the values below are only the first paint.
 
-   Shape
-   - Large, confident corners: cards 28px, controls 20px, sheets 32px, buttons
-     fully round and squaring off while pressed (shape morph).
-
-   Type
-   - Google Sans Flex (variable) for everything, with heavy, tight headlines;
-     Tiro Bangla supplies Bengali letters.
-
-   Motion
-   - Springy "spatial" curves for movement and size, gentler "effects" curves
-     for colour and opacity.
+   Type: Bricolage Grotesque (headlines, numbers), Lexend (reading),
+   Literata italic (quotes), Caveat (margin notes), Anek Bangla (Bengali).
    --------------------------------------------------------------------------- */
 :root {
-  --surface: 254 247 255;
+  --surface: 250 251 253;
   --surface-dim: 230 210 255;
   --surface-bright: 254 247 255;
   --sc-lowest: 255 255 255;
-  --sc-low: 250 240 255;
-  --sc: 245 234 255;
-  --sc-high: 241 227 255;
-  --sc-highest: 236 220 255;
-  --surface-raised: 245 234 255;
-  --ink: 58 43 83;
-  --ink-muted: 104 87 130;
-  --ink-faint: 146 132 165;
-  --outline: 133 115 160;
-  --outline-variant: 190 169 218;
-  --border: 190 169 218;
-  --accent: 111 78 161;
-  --on-accent: 254 247 255;
-  --accent-soft: 210 179 255;
-  --on-accent-soft: 75 42 124;
+  --sc-low: 246 247 251;
+  --sc: 241 243 249;
+  --sc-high: 235 238 246;
+  --sc-highest: 229 233 243;
+  --surface-raised: 255 255 255;
+  --ink: 22 30 54;
+  --ink-muted: 78 87 115;
+  --ink-faint: 128 136 160;
+  --outline: 120 130 160;
+  --outline-variant: 218 223 236;
+  --border: 218 223 236;
+  --accent: 43 73 201;
+  --on-accent: 255 255 255;
+  --accent-soft: 222 229 255;
+  --on-accent-soft: 16 36 120;
   --accent-hover: 122 92 169;
   --accent-pressed: 131 102 174;
   --accent-border: 190 171 213;
-  --accent-ink: 111 78 161;
+  --accent-ink: 43 73 201;
   --secondary: 78 101 68;
   --on-secondary: 236 255 222;
   --secondary-container: 222 249 205;
@@ -77,6 +63,7 @@
   --inverse-primary: 198 162 253;
   --scrim: 0 0 0;
   --shadow: 0 0 0;
+  --highlight: 255 226 92;
 
   --radius-card: 28px;
   --radius-control: 20px;
@@ -90,29 +77,30 @@
 }
 
 .dark {
-  --surface: 17 11 26;
+  --highlight: 122 98 0;
+  --surface: 15 18 28;
   --surface-dim: 17 11 26;
   --surface-bright: 51 38 70;
-  --sc-lowest: 0 0 0;
-  --sc-low: 23 16 34;
-  --sc: 30 22 43;
-  --sc-high: 37 27 51;
-  --sc-highest: 44 32 61;
-  --surface-raised: 30 22 43;
-  --ink: 239 224 255;
-  --ink-muted: 180 165 200;
-  --ink-faint: 128 116 144;
-  --outline: 125 111 144;
-  --outline-variant: 79 66 97;
-  --border: 79 66 97;
-  --accent: 225 203 255;
-  --on-accent: 84 62 118;
-  --accent-soft: 213 187 252;
-  --on-accent-soft: 75 53 108;
+  --sc-lowest: 22 26 39;
+  --sc-low: 20 24 36;
+  --sc: 27 32 47;
+  --sc-high: 34 40 58;
+  --sc-highest: 43 50 70;
+  --surface-raised: 22 26 39;
+  --ink: 234 237 248;
+  --ink-muted: 170 178 204;
+  --ink-faint: 120 128 156;
+  --outline: 110 119 150;
+  --outline-variant: 48 55 78;
+  --border: 48 55 78;
+  --accent: 167 186 255;
+  --on-accent: 12 26 90;
+  --accent-soft: 40 58 130;
+  --on-accent-soft: 222 229 255;
   --accent-hover: 214 192 244;
   --accent-pressed: 205 183 236;
   --accent-border: 111 97 129;
-  --accent-ink: 225 203 255;
+  --accent-ink: 167 186 255;
   --secondary: 188 203 177;
   --on-secondary: 55 68 48;
   --secondary-container: 29 41 23;
@@ -190,8 +178,8 @@ body,
    `overflow-wrap: anywhere` lets a long unbroken string wrap inside its card. */
 body {
   @apply bg-surface text-ink antialiased;
-  font-family: 'Google Sans Flex Variable', 'Tiro Bangla', system-ui, sans-serif;
-  font-optical-sizing: auto;
+  font-family: 'Lexend Variable', 'Anek Bangla Variable', 'Tiro Bangla', system-ui, sans-serif;
+  font-weight: 350;
   overflow-wrap: anywhere;
   transition: background-color 300ms var(--ease-effects), color 300ms var(--ease-effects);
 }
@@ -306,16 +294,32 @@ body {
   /* Headlines that used the old editorial serif now take the Expressive
      headline voice: heavier, tighter, upright. Explicit weight classes win. */
   .font-serif {
-    font-weight: 640;
-    letter-spacing: -0.028em;
-    font-variation-settings: 'ROND' 40;
+    font-weight: 700;
+    letter-spacing: -0.025em;
   }
   .font-serif.italic {
     font-style: normal;
   }
   .font-display {
-    font-weight: 620;
+    font-weight: 650;
     letter-spacing: -0.02em;
+  }
+
+  /* A page of the book: white, one hairline edge. */
+  .sheet-paper {
+    @apply rounded-card border border-outline-variant bg-surface-container-lowest;
+  }
+  /* Rows on a page are separated by ruled lines. */
+  .ruled > * + * {
+    border-top: 1px solid rgb(var(--outline-variant));
+  }
+  /* A highlighter pass behind a few words. */
+  .marker {
+    background: linear-gradient(100deg, transparent 0.5%, rgb(var(--highlight) / 0.9) 2%, rgb(var(--highlight) / 0.75) 97%, transparent 99%)
+      0 72% / 100% 58% no-repeat;
+    box-decoration-break: clone;
+    -webkit-box-decoration-break: clone;
+    padding: 0 0.15em;
   }
 
   /* State layer: a tint of the content colour that fades in on hover and

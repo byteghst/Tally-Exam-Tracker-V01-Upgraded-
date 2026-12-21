@@ -12,6 +12,7 @@ export interface PalettePreset {
 }
 
 export const PALETTES: PalettePreset[] = [
+  { id: 'fountain', name: 'Fountain pen', seed: '#2B49C9' },
   { id: 'persimmon', name: 'Persimmon', seed: '#F4511E' },
   { id: 'coral', name: 'Coral', seed: '#F0476C' },
   { id: 'sunbeam', name: 'Sunbeam', seed: '#F2A900' },
@@ -24,7 +25,7 @@ export const PALETTES: PalettePreset[] = [
   { id: 'graphite', name: 'Graphite', seed: '#6B7C8C' }
 ];
 
-export const DEFAULT_PALETTE_ID = 'violet';
+export const DEFAULT_PALETTE_ID = 'fountain';
 
 export type SchemeStyle = 'expressive' | 'vibrant' | 'calm' | 'neutral';
 export type ContrastChoice = 'standard' | 'medium' | 'high';
@@ -46,9 +47,9 @@ export const CONTRAST_CHOICES: { id: ContrastChoice; name: string; level: number
 
 /** Corner radii in px for each shape style: [card, control, button-height factor unused]. */
 export const SHAPES: Record<ShapeStyle, { card: number; control: number; sheet: number; name: string }> = {
-  classic: { card: 16, control: 12, sheet: 24, name: 'Classic' },
-  expressive: { card: 28, control: 20, sheet: 32, name: 'Expressive' },
-  round: { card: 40, control: 28, sheet: 44, name: 'Round' }
+  classic: { card: 10, control: 8, sheet: 18, name: 'Classic' },
+  expressive: { card: 18, control: 14, sheet: 28, name: 'Expressive' },
+  round: { card: 32, control: 24, sheet: 40, name: 'Round' }
 };
 
 export const TEXT_SCALES: Record<TextScale, { px: number; name: string }> = {

@@ -1,9 +1,10 @@
 import { useState } from 'react';
-import { Download, Pencil, Plus, Trash2 } from 'lucide-react';
+import { ChevronDown, Download, Pencil, Plus, Trash2 } from 'lucide-react';
 import { clsx } from 'clsx';
 import { Button } from '@/components/ui/Button';
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
 import { LiveCountdown } from '@/components/ui/LiveCountdown';
+import { PageHeader } from '@/components/ui/PageHeader';
 import { PageLoader } from '@/components/ui/PageLoader';
 import { Rise, Section, Stagger } from '@/components/motion/Reveal';
 import { CheckButton, StrikeText } from '@/components/motion/Check';
@@ -64,7 +65,7 @@ export function Deadlines() {
 
   function renderRows(list: Deadline[]) {
     return (
-      <ul className="space-y-2">
+      <ul className="sheet-paper ruled overflow-hidden">
         {list.map((d) => (
           <DeadlineRow
             key={d.id}
@@ -81,31 +82,26 @@ export function Deadlines() {
 
   return (
     <Stagger className="space-y-10 py-8">
-      <Rise as="header" className="flex items-end justify-between gap-4">
-        <div>
-          <p className="eyebrow">Due dates</p>
-          <h1 className="mt-3 font-serif text-6xl leading-[0.9] tracking-tight text-ink">Deadlines</h1>
-        </div>
-        <Button size="sm" onClick={openAdd}>
-          <Plus className="h-4 w-4" /> Add
-        </Button>
-      </Rise>
+      <PageHeader
+        title="Deadlines"
+        note={open.length === 0 ? 'all clear' : `${open.length} to finish`}
+        action={
+          <Button size="sm" onClick={openAdd}>
+            <Plus className="h-4 w-4" /> Add
+          </Button>
+        }
+      />
 
       {next && (
-        <Rise>
-          <p className="eyebrow">{next.dueDate < today ? 'Most overdue' : 'Next deadline'}</p>
-          <p
-            className={clsx(
-              'mt-2 truncate font-serif text-4xl leading-tight tracking-tight',
-              next.dueDate < today ? 'text-danger' : 'text-ink'
-            )}
-          >
-            {next.title}
+        <Rise className="sheet-paper p-5">
+          <p className={clsx('text-label-lg', next.dueDate < today ? 'text-danger' : 'text-ink-muted')}>
+            {next.dueDate < today ? 'Most overdue' : 'Next deadline'}
+          </p>
+          <p className="mt-2 font-serif text-headline-md text-ink">{next.title}</p>
+          <p className="mt-1 text-sm text-ink-muted">
+            {[formatDate(next.dueDate), formatTime12(next.dueTime)].filter(Boolean).join(', ')}
           </p>
           <LiveCountdown target={dueMoment(next)} variant="block" pastLabel="Overdue" pastSuffix=" ago" className="mt-4" />
-          <p className="mt-3 text-sm text-ink-muted">
-            {[formatDate(next.dueDate), formatTime12(next.dueTime)].filter(Boolean).join(' · ')}
-          </p>
         </Rise>
       )}
 
@@ -173,50 +169,53 @@ function DeadlineRow({
   onEdit: () => void;
   onDelete: () => void;
 }) {
+  const [expanded, setExpanded] = useState(false);
   const done = deadline.status === 'done';
   const isOverdue = !done && deadline.dueDate < todayISO();
   const dot = PRIORITY_DOT[deadline.priority] ?? 'bg-ink-faint';
-  const when = [formatDate(deadline.dueDate), formatTime12(deadline.dueTime)].filter(Boolean).join(' · ');
+  const when = [formatDate(deadline.dueDate), formatTime12(deadline.dueTime)].filter(Boolean).join(', ');
 
   return (
-    <li className="rounded-card bg-surface-raised px-3 py-3 shadow-soft">
+    <li className="px-3 py-3">
       <div className="flex items-center gap-3">
-        <CheckButton
-          checked={done}
-          onToggle={onToggle}
-          label={`Mark "${deadline.title}" ${done ? 'not done' : 'done'}`}
-        />
-        <span className={clsx('h-2 w-2 shrink-0 rounded-full', dot)} aria-hidden />
-        <div className="min-w-0 flex-1">
-          <StrikeText done={done} className="block truncate text-base">
-            {deadline.title}
-          </StrikeText>
-          <p className={clsx('mt-0.5 truncate text-xs', isOverdue ? 'text-danger' : 'text-ink-muted')}>
-            {done ? 'Done' : <LiveCountdown target={dueMoment(deadline)} />} · {when}
-          </p>
-        </div>
+        <CheckButton checked={done} onToggle={onToggle} label={`Mark "${deadline.title}" ${done ? 'not done' : 'done'}`} />
         <button
-          onClick={onCard}
-          aria-label={`Download card for ${deadline.title}`}
-          className="shrink-0 rounded-control p-1.5 text-accent hover:bg-accent/10"
+          type="button"
+          onClick={() => setExpanded((v) => !v)}
+          aria-expanded={expanded}
+          className="flex min-w-0 flex-1 items-center gap-3 text-left"
         >
-          <Download size={16} />
-        </button>
-        <button
-          onClick={onEdit}
-          aria-label={`Edit ${deadline.title}`}
-          className="shrink-0 rounded-control p-1.5 text-ink-muted hover:bg-ink/5 hover:text-ink"
-        >
-          <Pencil size={16} />
-        </button>
-        <button
-          onClick={onDelete}
-          aria-label={`Delete ${deadline.title}`}
-          className="shrink-0 rounded-control p-1.5 text-ink-muted hover:bg-danger/10 hover:text-danger"
-        >
-          <Trash2 size={16} />
+          <span className="min-w-0 flex-1">
+            <StrikeText done={done} className="block text-base">
+              {deadline.title}
+            </StrikeText>
+            <span className={clsx('mt-0.5 block text-xs', isOverdue ? 'text-danger' : 'text-ink-muted')}>
+              {done ? 'Done' : <LiveCountdown target={dueMoment(deadline)} />}
+            </span>
+          </span>
+          <span className={clsx('h-2.5 w-2.5 shrink-0 rounded-full', dot)} title={`${deadline.priority} priority`} />
+          <ChevronDown size={18} className={clsx('shrink-0 text-ink-faint transition-transform', expanded && 'rotate-180')} />
         </button>
       </div>
+      {expanded && (
+        <div className="mt-2 pl-11">
+          <p className="text-xs text-ink-muted">
+            Due {when}, {deadline.priority} priority.
+          </p>
+          {deadline.notes && <p className="mt-2 whitespace-pre-line font-hand text-xl leading-snug text-ink">{deadline.notes}</p>}
+          <div className="mt-3 flex flex-wrap gap-2">
+            <Button size="sm" variant="secondary" onClick={onCard} aria-label={`Download card for ${deadline.title}`}>
+              <Download size={16} /> Card
+            </Button>
+            <Button size="sm" variant="secondary" onClick={onEdit} aria-label={`Edit ${deadline.title}`}>
+              <Pencil size={16} /> Edit
+            </Button>
+            <Button size="sm" variant="ghost" className="!text-danger" onClick={onDelete} aria-label={`Delete ${deadline.title}`}>
+              <Trash2 size={16} /> Delete
+            </Button>
+          </div>
+        </div>
+      )}
     </li>
   );
 }

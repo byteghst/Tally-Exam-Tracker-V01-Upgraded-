@@ -20,7 +20,7 @@ interface LiveCountdownProps {
 
 function Tile({ value, label, hot }: { value: string; label: string; hot?: boolean }) {
   return (
-    <div className="flex flex-1 flex-col items-center rounded-[20px] bg-surface-container-highest px-1 py-3.5">
+    <div className="flex flex-1 flex-col items-center px-1 py-3">
       <span
         className={clsx(
           'font-numeric text-headline-md leading-none tabular-nums',
@@ -29,7 +29,7 @@ function Tile({ value, label, hot }: { value: string; label: string; hot?: boole
       >
         {value}
       </span>
-      <span className="mt-1.5 text-label-sm text-ink-muted">{label}</span>
+      <span className="mt-1.5 text-label-md !font-normal text-ink-muted">{label}</span>
     </div>
   );
 }
@@ -76,7 +76,7 @@ export function LiveCountdown({
   const urgent = r.days === 0 && r.hours === 0;
 
   return (
-    <div role="timer" aria-live="off" className={clsx('flex gap-2', className)}>
+    <div role="timer" aria-live="off" className={clsx('flex divide-x divide-outline-variant rounded-control border border-outline-variant bg-surface-container-lowest text-ink', className)}>
       {r.days > 0 && <Tile value={String(r.days)} label="Days" />}
       <Tile value={pad(r.hours)} label="Hours" hot={urgent} />
       <Tile value={pad(r.minutes)} label="Min" hot={urgent} />

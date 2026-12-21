@@ -1,3 +1,4 @@
+import { PageHeader } from '@/components/ui/PageHeader';
 import { useState } from 'react';
 import { Plus, Pencil, Trash2 } from 'lucide-react';
 import { clsx } from 'clsx';
@@ -23,13 +24,11 @@ export function ExamConfigs() {
 
   return (
     <Stagger className="space-y-8 py-8">
-      <Rise as="header" className="flex items-end justify-between gap-4">
-        <div>
-          <p className="eyebrow">Templates</p>
-          <h1 className="mt-3 font-serif text-6xl leading-[0.9] tracking-tight text-ink">Configs</h1>
-          <p className="mt-3 max-w-xs text-sm text-ink-muted">Reusable scoring templates for your courses.</p>
-        </div>
-        <Button
+      <PageHeader
+        title="Configs"
+        note="scoring templates for your courses"
+        action={
+          <Button
           size="sm"
           onClick={() => {
             setEditing(undefined);
@@ -38,7 +37,8 @@ export function ExamConfigs() {
         >
           <Plus className="h-4 w-4" /> New
         </Button>
-      </Rise>
+        }
+      />
 
       {configs.length === 0 &&
         (firstLoad ? (

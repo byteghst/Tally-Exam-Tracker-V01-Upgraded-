@@ -21,9 +21,9 @@ export function useTheme() {
       const dark = settings.theme === 'dark' || (settings.theme === 'system' && mq.matches);
       applyTheme(
         {
-          palette: settings.palette ?? 'violet',
+          palette: settings.palette ?? 'fountain',
           customSeed: settings.customSeed,
-          style: settings.schemeStyle ?? 'expressive',
+          style: settings.schemeStyle ?? 'vibrant',
           contrast: settings.contrast ?? 'standard',
           dark,
           amoled: settings.amoled === true

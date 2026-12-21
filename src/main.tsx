@@ -10,7 +10,12 @@ import { restoreSnapshots, startSnapshotPersistence } from './lib/snapshotSync';
 import { cleanupLegacyLocalData } from './lib/legacyCleanup';
 import { AppDownloadPrompt } from './components/features/update/AppDownloadPrompt';
 // Bundled fonts (work offline inside the Android app)
-import '@fontsource-variable/google-sans-flex';
+// Headlines and numbers, interface text, quotes, margin notes, Bengali.
+import '@fontsource-variable/bricolage-grotesque';
+import '@fontsource-variable/lexend';
+import '@fontsource-variable/literata/wght-italic.css';
+import '@fontsource-variable/caveat';
+import '@fontsource-variable/anek-bangla';
 // Bengali: the Latin fonts above have no Bengali letters, so anything typed in
 // Bengali falls through to Tiro Bangla (see the font stacks in tailwind.config.ts).
 import '@fontsource/tiro-bangla/400.css';

@@ -18,7 +18,7 @@ export function DayAgenda({ exams }: DayAgendaProps) {
   if (exams.length === 0) {
     return (
       <GlassCard className="p-5">
-        <p className="font-serif text-4xl leading-none tracking-tight text-ink">Nothing on this day.</p>
+        <p className="font-serif text-headline-sm text-ink">Nothing on this day.</p>
         <p className="mt-3 text-sm text-ink-muted">Exams for the selected date will show up here.</p>
       </GlassCard>
     );
@@ -30,7 +30,7 @@ export function DayAgenda({ exams }: DayAgendaProps) {
         <li key={exam.id}>
           <Link
             to={`/exams/${exam.id}`}
-            className="group flex items-center gap-3 rounded-card bg-surface-raised px-3 py-3 shadow-soft transition-shadow hover:shadow-raise"
+            className="group flex items-center gap-3 sheet-paper px-4 py-3"
           >
             <span className={clsx('h-2.5 w-2.5 shrink-0 rounded-full', TYPE_DOT[exam.type])} />
             <div className="min-w-0 flex-1">

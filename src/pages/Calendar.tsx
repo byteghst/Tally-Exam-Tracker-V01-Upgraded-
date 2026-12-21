@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { motion } from 'framer-motion';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
+import { PageHeader } from '@/components/ui/PageHeader';
 import { GlassCard } from '@/components/ui/GlassCard';
 import { Rise, Section, Stagger } from '@/components/motion/Reveal';
 import { CalendarGrid, type DayMarkers } from '@/components/features/calendar/CalendarGrid';
@@ -60,15 +61,15 @@ export function Calendar() {
 
   return (
     <Stagger className="space-y-8 py-8">
-      <Rise as="header" className="flex items-end justify-between gap-4">
-        <div>
-          <p className="eyebrow">Schedule</p>
-          <h1 className="mt-3 font-serif text-6xl leading-[0.9] tracking-tight text-ink">Calendar</h1>
-        </div>
-        <Button size="sm" variant="secondary" onClick={goToToday}>
-          Today
-        </Button>
-      </Rise>
+      <PageHeader
+        title="Calendar"
+        note="tap a day to see its exams"
+        action={
+          <Button size="sm" variant="secondary" onClick={goToToday}>
+            Today
+          </Button>
+        }
+      />
 
       <Rise>
         <div className="mb-3 flex items-center justify-between">
@@ -79,7 +80,7 @@ export function Calendar() {
           >
             <ChevronLeft size={20} />
           </button>
-          <p className="font-serif text-3xl italic leading-none text-ink">{formatMonthYear(year, month)}</p>
+          <p className="font-serif text-headline-sm text-ink">{formatMonthYear(year, month)}</p>
           <button
             onClick={() => goToMonth(1)}
             aria-label="Next month"

@@ -113,6 +113,18 @@ export function buildTheme(choices: ThemeChoices): BuiltTheme {
   let scHigh = c(MDC.surfaceContainerHigh);
   let scHighest = c(MDC.surfaceContainerHighest);
 
+  // Paper, not tinted Material surfaces: near-neutral tones carrying only a hint
+  // of the ink's hue, so every palette reads as the same book in a different ink.
+  const inkHue = Hct.fromInt(seedArgb).hue;
+  const paper = (tone: number, chroma = 4) => toRgb(Hct.from(inkHue, chroma, tone).toInt());
+  if (choices.dark) {
+    [surface, surfaceDim, surfaceBright] = [paper(6), paper(6), paper(24, 6)];
+    [scLowest, scLow, sc, scHigh, scHighest] = [paper(10, 6), paper(9, 6), paper(13, 7), paper(17, 8), paper(21, 9)];
+  } else {
+    [surface, surfaceDim, surfaceBright] = [paper(98.5, 1), paper(91), paper(99, 1)];
+    [scLowest, scLow, sc, scHigh, scHighest] = [paper(100, 0), paper(97, 3), paper(95.5, 4), paper(93.5, 5), paper(91.5, 6)];
+  }
+
   if (choices.dark && choices.amoled) {
     const black: Rgb = [0, 0, 0];
     surface = black;
@@ -125,9 +137,11 @@ export function buildTheme(choices: ThemeChoices): BuiltTheme {
     scHighest = mix(black, scHighest, 0.8);
   }
 
-  const onSurface = c(MDC.onSurface);
-  const onSurfaceVariant = c(MDC.onSurfaceVariant);
+  const contrast = contrastLevel * 8;
+  const onSurface = choices.dark ? paper(93 + contrast / 2, 6) : paper(13 - contrast, 22);
+  const onSurfaceVariant = choices.dark ? paper(74 + contrast, 10) : paper(38 - contrast, 20);
   const outline = c(MDC.outline);
+  const rule = choices.dark ? paper(25 + contrast * 3, 10) : paper(89 - contrast * 3, 8);
   const primary = c(MDC.primary);
   const onPrimary = c(MDC.onPrimary);
 
@@ -150,8 +164,9 @@ export function buildTheme(choices: ThemeChoices): BuiltTheme {
     '--ink-muted': triplet(onSurfaceVariant),
     '--ink-faint': triplet(mix(onSurfaceVariant, surface, choices.dark ? 0.32 : 0.28)),
     '--outline': triplet(outline),
-    '--outline-variant': triplet(c(MDC.outlineVariant)),
-    '--border': triplet(c(MDC.outlineVariant)),
+    '--outline-variant': triplet(rule),
+    '--border': triplet(rule),
+    '--highlight': choices.dark ? '122 98 0' : '255 226 92',
 
     '--accent': triplet(primary),
     '--on-accent': triplet(onPrimary),
@@ -194,7 +209,7 @@ export function buildTheme(choices: ThemeChoices): BuiltTheme {
     '--shadow': triplet(c(MDC.shadow))
   };
 
-  return { vars, barHex: hexOf(surface), navHex: hexOf(sc), primaryHex: hexOf(primary) };
+  return { vars, barHex: hexOf(surface), navHex: hexOf(scLowest), primaryHex: hexOf(primary) };
 }
 
 export function shapeVars(shape: ShapeStyle): Record<string, string> {

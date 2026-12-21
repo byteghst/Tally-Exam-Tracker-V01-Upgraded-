@@ -1,12 +1,13 @@
 import { useEffect, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { Check, ChevronRight, Plus } from 'lucide-react';
+import { Plus } from 'lucide-react';
 import { clsx } from 'clsx';
 import { Button } from '@/components/ui/Button';
 import { Fab } from '@/components/ui/Fab';
 import { GlassCard } from '@/components/ui/GlassCard';
 import { LiveCountdown } from '@/components/ui/LiveCountdown';
+import { PageHeader } from '@/components/ui/PageHeader';
 import { PageLoader } from '@/components/ui/PageLoader';
 import { Rise, Stagger } from '@/components/motion/Reveal';
 import { ExamForm } from '@/components/features/exams/ExamForm';
@@ -50,20 +51,20 @@ function NextExamBanner({ exam }: { exam: Exam }) {
   return (
     <Rise>
       <Link to={`/exams/${exam.id}`} className="block">
-        <GlassCard interactive accented className="overflow-hidden p-6">
+        <GlassCard interactive className="p-5">
           <div className="flex items-center justify-between">
-            <p className="text-label-lg">Next exam</p>
-            <p className="rounded-lg bg-surface/60 px-2.5 py-1 text-label-md capitalize">{exam.type}</p>
+            <p className="text-label-lg text-ink-muted">Next exam</p>
+            <p className="rounded-full bg-accent-soft px-3 py-1 text-label-md capitalize text-accent-on-soft">{exam.type}</p>
           </div>
-          <p className="mt-2 truncate font-serif text-headline-md text-ink">{exam.name}</p>
-          <p className="mt-1 text-sm opacity-75">
+          <p className="mt-2 font-serif text-headline-sm text-ink">{exam.name}</p>
+          <p className="mt-1 text-sm text-ink-muted">
             {formatDate(exam.date)}
-            {exam.startTime ? ` · ${formatTime12(exam.startTime)}` : ''}
+            {exam.startTime ? ` at ${formatTime12(exam.startTime)}` : ''}
           </p>
           {target !== null ? (
             <LiveCountdown target={target} variant="block" pastLabel="Started" pastSuffix=" ago" className="mt-4" />
           ) : (
-            <p className="mt-4 font-serif text-headline-md text-ink">{describeCountdown(exam.date)}</p>
+            <p className="mt-3 font-hand text-3xl text-accent">{describeCountdown(exam.date)}</p>
           )}
         </GlassCard>
       </Link>
@@ -95,39 +96,28 @@ export function Exams() {
 
   return (
     <Stagger className="space-y-8 py-8" stagger={0.05}>
-      <Rise as="header" className="flex items-end justify-between gap-4">
-        <div>
-          <p className="eyebrow">Records</p>
-          <h1 className="mt-3 font-serif text-display-md text-ink">Exams</h1>
-        </div>
-      </Rise>
+      <PageHeader title="Exams" note={`${exams.length} on record`} />
 
       {nextExam && <NextExamBanner exam={nextExam} />}
 
-      <Rise className="flex gap-2 overflow-x-auto">
+      <Rise className="flex gap-1 border-b border-outline-variant">
         {FILTERS.map((f) => {
           const active = filter === f.value;
           return (
             <button
               key={f.value}
               onClick={() => setFilter(f.value)}
+              aria-pressed={active}
               className={clsx(
-                'state-layer relative flex shrink-0 items-center gap-1.5 rounded-xl px-4 py-2.5 text-label-lg transition-colors duration-300',
-                active ? 'text-secondary-on-container' : 'bg-surface-container-high text-ink-muted hover:text-ink'
+                'relative flex min-w-0 flex-1 items-center justify-center gap-1.5 py-3 text-label-lg transition-colors',
+                active ? 'text-ink' : 'text-ink-muted hover:text-ink'
               )}
             >
+              <span>{f.label}</span>
+              <span className="text-xs tabular-nums text-ink-faint">{countOf(f.value)}</span>
               {active && (
-                <motion.span
-                  layoutId="exam-filter"
-                  transition={spring}
-                  className="absolute inset-0 rounded-xl bg-secondary-container"
-                />
+                <motion.span layoutId="exam-filter" transition={spring} className="absolute inset-x-2 -bottom-px h-[3px] rounded-full bg-accent" />
               )}
-              {active && <Check size={15} strokeWidth={3} className="relative" />}
-              <span className="relative">
-                {f.label}
-                <span className="ml-1.5 font-numeric text-xs tabular-nums opacity-70">{countOf(f.value)}</span>
-              </span>
             </button>
           );
         })}
@@ -146,7 +136,7 @@ export function Exams() {
           </Rise>
         )
       ) : (
-        <ul className="space-y-3">
+        <ul className="sheet-paper ruled overflow-hidden">
           {filtered.map((exam) => {
             const score = calculateScore({
               mcqCount: exam.mcqCount,
@@ -164,25 +154,22 @@ export function Exams() {
             const completed = exam.status === 'completed';
             return (
               <Rise as="li" key={exam.id}>
-                <Link
-                  to={`/exams/${exam.id}`}
-                  className="group state-layer flex items-center gap-4 rounded-card bg-surface-container-high px-5 py-4 transition-transform duration-300 ease-spatial active:scale-[0.98]"
-                >
-                  <div className="grid h-14 w-14 shrink-0 place-items-center rounded-[18px] bg-tertiary-container text-center text-tertiary-on-container">
-                    <p className="font-serif text-title-lg leading-none">{date.getDate()}</p>
-                    <p className="-mt-3 text-label-sm uppercase">{date.toLocaleDateString(undefined, { month: 'short' })}</p>
+                <Link to={`/exams/${exam.id}`} className="state-layer flex items-center gap-3 px-4 py-4">
+                  <div className="w-11 shrink-0 text-center">
+                    <p className="font-serif text-headline-sm leading-none text-ink">{date.getDate()}</p>
+                    <p className="mt-1 text-xs text-ink-muted">{date.toLocaleDateString(undefined, { month: 'short' })}</p>
                   </div>
 
-                  <div className="min-w-0 flex-1">
-                    <p className="truncate text-title-md text-ink">{exam.name}</p>
-                    <p className="mt-0.5 flex items-center gap-1.5 text-xs capitalize text-ink-muted">
+                  <div className="min-w-0 flex-1 border-l-2 border-l-danger/50 pl-3">
+                    <p className="line-clamp-2 text-title-md text-ink">{exam.name}</p>
+                    <p className="mt-1 flex items-center gap-1.5 text-xs capitalize text-ink-muted">
                       <span className={clsx('h-2 w-2 rounded-full', TYPE_DOT[exam.type])} />
                       {exam.type}
-                      {!completed && ` · ${exam.status}`}
-                      {exam.startTime && ` · ${formatTime12(exam.startTime)}`}
+                      {!completed && `, ${exam.status}`}
+                      {exam.startTime && `, ${formatTime12(exam.startTime)}`}
                     </p>
                     {exam.status === 'upcoming' && exam.startTime && (
-                      <p className="mt-1 text-xs font-semibold text-accent">
+                      <p className="mt-1 text-xs font-medium text-accent">
                         <LiveCountdown
                           target={targetTime(exam.date, exam.startTime)}
                           futureSuffix=" to go"
@@ -194,21 +181,16 @@ export function Exams() {
                   </div>
 
                   {completed && (
-                    <div className="text-right">
-                      <p className="font-serif text-headline-md text-ink">
+                    <div className="shrink-0 text-right">
+                      <p className="font-serif text-headline-sm text-danger">
                         {score.percentage !== null ? `${Math.round(score.percentage)}%` : '—'}
                       </p>
-                      <p className="mt-1 font-numeric text-xs tabular-nums text-ink-muted">
+                      <p className="text-xs tabular-nums text-ink-muted">
                         {score.finalScore} / {score.totalMarks}
                         {score.isManualOverride && ' (manual)'}
                       </p>
                     </div>
                   )}
-
-                  <ChevronRight
-                    size={18}
-                    className="shrink-0 text-ink-faint transition-transform duration-300 group-hover:translate-x-1"
-                  />
                 </Link>
               </Rise>
             );
