@@ -7,6 +7,11 @@ export default {
   content: ['./index.html', './src/**/*.{ts,tsx}'],
   theme: {
     extend: {
+      screens: {
+        wide: { raw: '(min-width: 768px) and (orientation: landscape)' },
+        // A phone asking for the desktop site: a wide, tall viewport.
+        deskphone: { raw: '(min-width: 900px) and (max-width: 1100px) and (orientation: portrait)' }
+      },
       colors: {
         // Surfaces: page, then five container tones (lowest = closest to the page).
         surface: {

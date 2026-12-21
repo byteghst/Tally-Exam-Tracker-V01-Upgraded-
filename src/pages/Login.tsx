@@ -45,25 +45,25 @@ export function Login() {
   const isSignIn = mode === 'signIn';
 
   return (
-    <div className="min-h-dvh bg-surface">
-      <div className="mx-auto flex min-h-dvh max-w-md flex-col">
-        <header className="relative h-[42dvh] min-h-[19rem] overflow-hidden bg-[#141B45] sm:mt-6 sm:rounded-t-[2rem]">
-          <ScoreMountain className="absolute inset-x-0 bottom-0 h-[68%] w-full" />
-          <div className="relative px-6 pt-[calc(env(safe-area-inset-top,0px)+1.5rem)]">
-            <div className="flex items-center gap-3">
-              <TallyMark size={44} animate />
-              <span className="font-serif text-2xl text-white">Tally</span>
-            </div>
-            <h1 className="mt-5 font-serif text-[clamp(2rem,10vw,2.75rem)] leading-none text-white">
-              {isSignIn ? 'Welcome back.' : 'Start climbing.'}
-            </h1>
-            <p className="mt-2 text-sm text-white/75">
-              {isSignIn ? 'Sign in to sync across your devices.' : 'Create an account to track every exam.'}
-            </p>
+    <div className="min-h-dvh bg-surface deskphone:min-h-0 deskphone:[zoom:2.4] wide:grid wide:grid-cols-[1.15fr_1fr]">
+      <header className="flex flex-col overflow-hidden bg-[#141B45] wide:min-h-dvh">
+        <div className="px-6 pt-[calc(env(safe-area-inset-top,0px)+1.5rem)] wide:px-[10%] wide:pt-12">
+          <div className="flex items-center gap-3">
+            <TallyMark size={44} animate />
+            <span className="font-serif text-2xl text-white">Tally</span>
           </div>
-        </header>
+          <h1 className="mt-5 font-serif text-[2rem] leading-tight text-white min-[380px]:text-[2.25rem] wide:mt-16 wide:text-[clamp(2.5rem,4.5vw,4.5rem)]">
+            {isSignIn ? 'Welcome back.' : 'Start climbing.'}
+          </h1>
+          <p className="mt-2 text-sm text-white/75 wide:text-lg">
+            {isSignIn ? 'Sign in to sync across your devices.' : 'Create an account to track every exam.'}
+          </p>
+        </div>
+        <ScoreMountain className="mt-auto block h-auto w-full shrink-0 pt-2" />
+      </header>
 
-        <main className="relative -mt-6 flex-1 rounded-t-[2rem] bg-surface px-6 pb-8 pt-6">
+      <main className="relative -mt-6 rounded-t-[2rem] bg-surface px-6 pb-8 pt-6 wide:mt-0 wide:flex wide:flex-col wide:justify-center wide:rounded-none wide:px-10">
+        <div className="mx-auto w-full max-w-sm">
           <div role="group" aria-label="Account" className="grid grid-cols-2 rounded-full bg-surface-container-highest p-1">
             {(['signIn', 'signUp'] as const).map((m) => (
               <button
@@ -118,8 +118,8 @@ export function Login() {
               {submitting ? 'Please wait…' : isSignIn ? 'Sign in' : 'Create account'}
             </Button>
           </form>
-        </main>
-      </div>
+        </div>
+      </main>
     </div>
   );
 }
