@@ -32,7 +32,7 @@ export function JummaPopup() {
   const cityName = usePrayerStore((s) => s.cityName);
   const quoteOpen = useQuoteStore((s) => s.open);
   const updateOpen = useUpdateStore((s) => s.promptOpen);
-  const introDone = useSettingsStore((s) => s.loaded && s.settings.onboardingCompleted);
+  const introDone = useSettingsStore((s) => s.loaded);
   const [dismissed, setDismissed] = useState(seenToday);
   const [now, setNow] = useState(() => new Date());
 

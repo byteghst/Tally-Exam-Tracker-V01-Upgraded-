@@ -1,21 +1,15 @@
 import { create } from 'zustand';
-import {
-  CARD_LIFETIME_MS,
-  fetchLatestQuote,
-  getSeenQuoteId,
-  markQuoteSeen,
-  type LatestQuote
-} from '@/lib/quotes/api';
+import { fetchTodayQuote, hasSeenToday, markSeenToday, type DailyQuote } from '@/lib/quotes/daily';
 
 interface QuoteStore {
   open: boolean;
   loading: boolean;
-  quote: LatestQuote | null;
-  /** 'offline' | 'failed' when the latest quote could not be fetched, otherwise null */
+  quote: DailyQuote | null;
+  /** 'offline' | 'failed' when today's quote could not be fetched, otherwise null */
   error: 'offline' | 'failed' | null;
-  /** Opens the popup with the latest quote (notification tap, Settings button). */
-  openLatest: () => Promise<void>;
-  /** Opens the popup by itself, once, for a quote that arrived in the last 24 hours and was not seen yet. */
+  /** Opens the popup with today's quote (Settings button, "Try again"). */
+  openToday: () => Promise<void>;
+  /** Opens the popup by itself, once a day. */
   checkForNew: () => Promise<void>;
   close: () => void;
 }
@@ -26,12 +20,12 @@ export const useQuoteStore = create<QuoteStore>((set, get) => ({
   quote: null,
   error: null,
 
-  openLatest: async () => {
+  openToday: async () => {
     set({ open: true, loading: true, error: null });
     try {
-      const quote = await fetchLatestQuote();
+      const quote = await fetchTodayQuote();
       set({ quote, loading: false });
-      if (quote) markQuoteSeen(quote.id);
+      if (quote) markSeenToday();
     } catch {
       const offline = typeof navigator !== 'undefined' && navigator.onLine === false;
       set({ loading: false, error: offline ? 'offline' : 'failed' });
@@ -39,13 +33,11 @@ export const useQuoteStore = create<QuoteStore>((set, get) => ({
   },
 
   checkForNew: async () => {
-    if (get().open) return;
+    if (get().open || hasSeenToday()) return;
     try {
-      const quote = await fetchLatestQuote();
-      if (!quote) return;
-      const fresh = Date.now() - new Date(quote.sentAt).getTime() < CARD_LIFETIME_MS;
-      if (!fresh || quote.id === getSeenQuoteId()) return;
-      markQuoteSeen(quote.id);
+      const quote = await fetchTodayQuote();
+      if (!quote || get().open || hasSeenToday()) return;
+      markSeenToday();
       set({ open: true, loading: false, quote, error: null });
     } catch {
       /* a missed check is harmless; the next launch tries again */

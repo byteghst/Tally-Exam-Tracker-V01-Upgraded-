@@ -8,7 +8,6 @@ import { ToastStack } from './ToastStack';
 import { PageTransition } from './PageTransition';
 import { OfflineBanner } from './OfflineBanner';
 import { SyncIndicator } from './SyncIndicator';
-import { OnboardingOverlay } from '@/components/features/onboarding/OnboardingOverlay';
 import { UpdatePrompt } from '@/components/features/update/UpdatePrompt';
 import { QuotePopup } from '@/components/features/quotes/QuotePopup';
 import { JummaPopup } from '@/components/features/prayer/JummaPopup';
@@ -19,7 +18,7 @@ import { useExamConfigStore } from '@/store/examConfigStore';
 import { useSettingsStore } from '@/store/settingsStore';
 import { useDeadlineStore } from '@/store/deadlineStore';
 import { useNotificationSync } from '@/hooks/useNotificationSync';
-import { usePushNotifications } from '@/hooks/usePushNotifications';
+import { useQuoteStore } from '@/store/quoteStore';
 import { useReconnectSync } from '@/hooks/useReconnectSync';
 import { loadOutboxCount } from '@/lib/outbox';
 
@@ -33,8 +32,16 @@ export function AppShell() {
   const deadlineStore = useDeadlineStore();
 
   useNotificationSync();
-  // Daily quote: keeps this device registered for the morning notification and shows a new quote once.
-  usePushNotifications();
+  // Daily quote: shows today's quote by itself, once a day, on open or when the app comes back to the front.
+  useEffect(() => {
+    if (!user) return;
+    const check = () => {
+      if (document.visibilityState === 'visible') void useQuoteStore.getState().checkForNew();
+    };
+    check();
+    document.addEventListener('visibilitychange', check);
+    return () => document.removeEventListener('visibilitychange', check);
+  }, [user?.id]);
   // Send offline changes and re-read everything from the account when the connection comes back.
   useReconnectSync(Boolean(user));
 
@@ -96,7 +103,6 @@ export function AppShell() {
         <BottomNav />
         <ToastStack />
         <SyncIndicator />
-        <OnboardingOverlay />
         <UpdatePrompt />
         <QuotePopup />
         <JummaPopup />
