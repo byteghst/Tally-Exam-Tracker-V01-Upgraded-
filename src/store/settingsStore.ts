@@ -5,7 +5,7 @@ import type { AppSettings } from '@/types';
 
 const DEFAULT_SETTINGS: AppSettings = {
   theme: 'system',
-  accentColor: '#6C4CFF',
+  accentColor: '#FF5019',
   glassIntensity: 60,
   blurIntensity: 40,
   radius: 20,

@@ -20,7 +20,6 @@ import '@fontsource-variable/anek-bangla';
 // Bengali falls through to Tiro Bangla (see the font stacks in tailwind.config.ts).
 import '@fontsource/tiro-bangla/400.css';
 import './styles/globals.css';
-import './styles/legacy-type.css';
 
 cleanupLegacyLocalData();
 initAccent();

@@ -1,5 +1,6 @@
 import type { ExamTrendPoint } from '@/lib/examTrend';
 import { formatDate } from '@/lib/dates';
+import { LOGO_ASPECT, loadBrandLogo } from './brandLogo';
 import { cardAccent, withAlpha } from '@/lib/accent';
 
 export const CARD_WIDTH = 1080;
@@ -7,19 +8,18 @@ export const CARD_HEIGHT = 1350;
 
 // Brand tokens (kept as literal hex here rather than reading CSS variables,
 // since canvas drawing happens outside the CSS cascade entirely).
-// Warm paper and ink, forest for the best result and rose for the lowest.
-// The accent is NOT in this list: it comes from the person's chosen accent
-// (see cardAccent in src/lib/accent.ts), persimmon by default.
+// White paper and black ink, forest for the best result and rose for the lowest.
+// The accent is NOT in this list: it is the brand orange (see cardAccent in src/lib/accent.ts).
 const COLOR = {
-  bg: '#F6F1E8',
-  ink: '#1C1814',
-  inkMuted: '#686056',
-  inkFaint: '#92897D',
-  accentSoft: '#F9E3D8', // default soft tint, used when no custom accent is set
-  success: '#2F7D5B',
+  bg: '#FFFFFF',
+  ink: '#0A0A0A',
+  inkMuted: '#52524F',
+  inkFaint: '#7C7C78',
+  accentSoft: '#FFE9DF', // soft tint of the brand orange
+  success: '#1C7A54',
   low: '#C9486B',
-  border: '#DDD5C7',
-  white: '#FBF8F2'
+  border: '#DEDED9',
+  white: '#FFFFFF'
 };
 
 // Same font roles as the app itself (bundled via @fontsource in main.tsx).
@@ -50,30 +50,12 @@ export const CARD_FONT_SPECS = [
   `400 26px 'Tiro Bangla'`
 ];
 
-// Header logo: the real Tally logo image, drawn as-is (not redrawn from shapes).
-const LOGO_SIZE = 56;
-const LOGO_GAP = 18;
+// Header logo: the real Tally logo artwork (light version: the cards are white), drawn as-is.
+const LOGO_HEIGHT = 88;
 
-let logoPromise: Promise<HTMLImageElement | null> | null = null;
-
-/**
- * Loads the Tally logo once (the same PNG used for the app icon, so the
- * card can never drift from the real logo). Resolves to null if it can't be
- * loaded, so the card still renders instead of failing.
- */
+/** Loads the light Tally logo once. Resolves to null if it can't be loaded, so the card still renders. */
 export function loadTallyLogo(): Promise<HTMLImageElement | null> {
-  if (!logoPromise) {
-    logoPromise = new Promise((resolve) => {
-      const img = new Image();
-      img.onload = () => resolve(img);
-      img.onerror = () => {
-        logoPromise = null; // allow a retry next time the card is opened
-        resolve(null);
-      };
-      img.src = '/icons/icon-512.png';
-    });
-  }
-  return logoPromise;
+  return loadBrandLogo('light');
 }
 
 /** Loads fonts + logo needed to draw the card. Call once before the first frame. */
@@ -170,16 +152,8 @@ export function drawExamTrendCard(
   if (logo) {
     ctx.imageSmoothingEnabled = true;
     ctx.imageSmoothingQuality = 'high';
-    ctx.drawImage(logo, pad, headerMidY - LOGO_SIZE / 2, LOGO_SIZE, LOGO_SIZE);
+    ctx.drawImage(logo, pad - 8, headerMidY - LOGO_HEIGHT / 2, LOGO_HEIGHT * LOGO_ASPECT, LOGO_HEIGHT);
   }
-  const wordX = pad + LOGO_SIZE + LOGO_GAP;
-  ctx.fillStyle = COLOR.ink;
-  ctx.font = `600 34px ${FONT_DISPLAY}`;
-  ctx.textBaseline = 'middle';
-  ctx.fillText('Tally', wordX, headerMidY);
-  const tallyWidth = ctx.measureText('Tally').width;
-  ctx.fillStyle = A.ink;
-  ctx.fillText('.', wordX + tallyWidth, headerMidY);
   ctx.restore();
 
   // ---- Title + subtitle ----

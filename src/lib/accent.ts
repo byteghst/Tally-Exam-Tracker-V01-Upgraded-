@@ -1,8 +1,11 @@
 /**
- * Colour helpers for canvas drawings (share cards, the PDF report). The app's
- * colours come from the Material 3 theme engine (lib/theme); drawings read the
- * live primary from the CSS variables through `cardAccent`. `getAccent()` is
- * always null, and `initAccent()` clears anything an older version saved.
+ * Colour helpers, and the fixed accent.
+ *
+ * The custom accent feature has been removed: the app has one accent, the
+ * logo's orange, defined in globals.css. This module keeps the small colour utilities
+ * that canvas drawings (share cards, the PDF report) rely on. `getAccent()` is
+ * always null, and `initAccent()` clears anything a previous version saved so
+ * nobody is left with a stale custom colour.
  */
 
 export type Rgb = [number, number, number];
@@ -18,9 +21,10 @@ export const ACCENT_CSS_STORAGE_KEY = 'tally-accent-css-v1';
 export const ACCENT_STYLE_ID = 'tally-accent-style';
 export const ACCENT_EVENT = 'tally:accent-changed';
 
-/** The built-in muted clay, as in globals.css. */
-export const DEFAULT_ACCENT_LIGHT = '#9C5B45';
-export const DEFAULT_ACCENT_DARK = '#C88C76';
+/** The brand orange (the logo's stroke) and its readable-as-text shades, as in globals.css. */
+export const BRAND_ORANGE = '#FF5019';
+export const DEFAULT_ACCENT_LIGHT = '#D03404';
+export const DEFAULT_ACCENT_DARK = '#FF7042';
 
 const WHITE: Rgb = [255, 255, 255];
 const BLACK: Rgb = [20, 16, 12];
@@ -83,19 +87,10 @@ export interface CardAccent {
   soft: string;
 }
 
-/** Accent colours for canvas drawings: the live Material primary (falls back to the built-in colour). */
+/** Accent colours for canvas drawings. Always the fixed brand orange. */
 export function cardAccent(mode: AccentMode, _bgHex: string, defaults: { soft: string }): CardAccent {
-  const base = cssPrimaryHex() ?? (mode === 'light' ? DEFAULT_ACCENT_LIGHT : DEFAULT_ACCENT_DARK);
-  return { accent: base, ink: base, soft: defaults.soft };
-}
-
-/** The current primary colour as #RRGGBB, read from the live theme variables. */
-function cssPrimaryHex(): string | null {
-  if (typeof document === 'undefined') return null;
-  const raw = getComputedStyle(document.documentElement).getPropertyValue('--accent').trim();
-  const parts = raw.split(/\s+/).map(Number);
-  if (parts.length !== 3 || parts.some((n) => Number.isNaN(n))) return null;
-  return rgbToHex(parts as Rgb);
+  const ink = mode === 'light' ? DEFAULT_ACCENT_LIGHT : DEFAULT_ACCENT_DARK;
+  return { accent: BRAND_ORANGE, ink, soft: defaults.soft };
 }
 
 /** "rgba(r,g,b,a)" from a #RRGGBB colour. */
@@ -109,9 +104,8 @@ export function getAccent(): string | null {
   return null;
 }
 
-export function subscribeAccent(listener: () => void): () => void {
-  window.addEventListener(ACCENT_EVENT, listener);
-  return () => window.removeEventListener(ACCENT_EVENT, listener);
+export function subscribeAccent(_listener: () => void): () => void {
+  return () => {};
 }
 
 /** Kept so older callers compile; does nothing. */
@@ -122,7 +116,7 @@ export function resetAccent(): void {}
 
 export function getEffectiveAccentHex(): string {
   if (typeof document === 'undefined') return DEFAULT_ACCENT_LIGHT;
-  return cssPrimaryHex() ?? (document.documentElement.classList.contains('dark') ? DEFAULT_ACCENT_DARK : DEFAULT_ACCENT_LIGHT);
+  return document.documentElement.classList.contains('dark') ? DEFAULT_ACCENT_DARK : DEFAULT_ACCENT_LIGHT;
 }
 
 /** Call once at startup: wipes a custom accent saved by an earlier version. */

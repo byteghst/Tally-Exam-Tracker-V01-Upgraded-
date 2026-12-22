@@ -7,7 +7,8 @@ interface InputProps extends InputHTMLAttributes<HTMLInputElement> {
 }
 
 /**
- * Material filled text field: a label above a tonal, rounded container. Focus draws the primary-colour indicator ring.
+ * Soft filled field: a small spaced label above a tinted, rounded box. No
+ * outline; focus brightens the fill and adds a soft persimmon glow ring.
  */
 export const Input = forwardRef<HTMLInputElement, InputProps>(
   ({ label, error, className, id, ...props }, ref) => {
@@ -24,9 +25,9 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
           ref={ref}
           id={inputId}
           className={clsx(
-            'h-14 rounded-control border-0 bg-surface-container-highest px-4 text-base text-ink placeholder:text-ink-faint/70',
-            'transition-[background-color,box-shadow] duration-300 ease-effects focus-visible:outline-none focus-visible:ring-2',
-            error ? 'ring-2 ring-danger focus-visible:ring-danger' : 'focus-visible:ring-accent',
+            'h-12 rounded-control border-0 bg-ink/[0.05] px-4 text-base text-ink placeholder:text-ink-faint/70',
+            'transition-[background-color,box-shadow] duration-200 focus-visible:bg-ink/[0.07] focus-visible:outline-none focus-visible:ring-2',
+            error ? 'ring-2 ring-danger/60 focus-visible:ring-danger' : 'focus-visible:ring-accent/50',
             className
           )}
           aria-invalid={!!error}

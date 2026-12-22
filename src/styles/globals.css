@@ -3,130 +3,81 @@
 @tailwind utilities;
 
 /* ---------------------------------------------------------------------------
-   Tally design system: the exercise book.
+   Tally design system: black, orange and white.
 
-   White paper, ink text, hairline rules, highlighter fills and a red pen for
-   marks and anything late. Countdowns are drawn as tally strokes.
-   src/lib/theme/engine.ts regenerates the colours from Settings → Appearance;
-   the values below are only the first paint.
+   The colours come straight from the logo: a black tile, white bars and one
+   orange stroke (#FF5019). Light mode is white paper with black ink; dark mode
+   is true black with white ink. Orange is the only accent. Forest, saffron and
+   rose are small supporting colours for categories, charts and states.
+
+   There is no colour engine: every value lives in this file, so the app looks
+   the same everywhere. Surfaces are told apart by tone (a white card on an
+   off-white page, a dark-grey card on black), hairline rules and whitespace.
 
    Type: Bricolage Grotesque (headlines, numbers), Lexend (reading),
    Literata italic (quotes), Caveat (margin notes), Anek Bangla (Bengali).
    --------------------------------------------------------------------------- */
 :root {
-  --surface: 250 251 253;
-  --surface-dim: 230 210 255;
-  --surface-bright: 254 247 255;
-  --sc-lowest: 255 255 255;
-  --sc-low: 246 247 251;
-  --sc: 241 243 249;
-  --sc-high: 235 238 246;
-  --sc-highest: 229 233 243;
+  --surface: 245 245 243;
   --surface-raised: 255 255 255;
-  --ink: 22 30 54;
-  --ink-muted: 78 87 115;
-  --ink-faint: 128 136 160;
-  --outline: 120 130 160;
-  --outline-variant: 218 223 236;
-  --border: 218 223 236;
-  --accent: 43 73 201;
-  --on-accent: 255 255 255;
-  --accent-soft: 222 229 255;
-  --on-accent-soft: 16 36 120;
-  --accent-hover: 122 92 169;
-  --accent-pressed: 131 102 174;
-  --accent-border: 190 171 213;
-  --accent-ink: 43 73 201;
-  --secondary: 78 101 68;
-  --on-secondary: 236 255 222;
-  --secondary-container: 222 249 205;
-  --on-secondary-container: 73 96 63;
-  --tertiary: 62 106 27;
-  --on-tertiary: 237 255 216;
-  --tertiary-container: 198 251 153;
-  --on-tertiary-container: 54 97 18;
-  --danger: 172 49 73;
-  --on-solid: 255 247 247;
-  --danger-container: 247 106 128;
-  --on-danger-container: 104 0 31;
-  --forest: 0 113 84;
-  --forest-container: 127 249 203;
-  --on-forest-container: 0 33 22;
-  --saffron: 143 86 0;
-  --saffron-container: 255 220 188;
-  --on-saffron-container: 44 23 0;
-  --rose: 175 46 125;
-  --rose-container: 255 216 232;
-  --on-rose-container: 61 0 39;
-  --inverse-surface: 18 10 30;
-  --inverse-on-surface: 164 152 179;
-  --inverse-primary: 198 162 253;
-  --scrim: 0 0 0;
+  --surface-sunk: 235 235 232;
+  --surface-deep: 223 223 219;
+  --ink: 10 10 10;
+  --ink-muted: 82 82 79;
+  --ink-faint: 124 124 120;
+  --border: 222 222 217;
   --shadow: 0 0 0;
-  --highlight: 255 226 92;
+  --scrim: 0 0 0;
 
-  --radius-card: 28px;
-  --radius-control: 20px;
-  --radius-sheet: 32px;
+  /* Accent family: the logo's orange. */
+  --accent: 255 80 25;
+  --accent-hover: 242 70 14;
+  --accent-pressed: 222 60 8;
+  --accent-soft: 255 233 223;
+  --accent-border: 255 190 165;
+  /* the accent as text or an icon on the page: a deeper orange that reads on white */
+  --accent-ink: 208 52 4;
+  --on-accent: 10 10 10;
+  /* text on fixed-colour solids (danger, forest...) */
+  --on-solid: 255 255 255;
 
-  --ease-spatial: cubic-bezier(0.38, 1.21, 0.22, 1);
-  --ease-spatial-fast: cubic-bezier(0.42, 1.67, 0.21, 0.9);
-  --ease-spatial-slow: cubic-bezier(0.39, 1.29, 0.35, 0.98);
-  --ease-effects: cubic-bezier(0.34, 0.8, 0.34, 1);
-  --ease-emphasized: cubic-bezier(0.2, 0, 0, 1);
+  --forest: 28 122 84;
+  --saffron: 190 128 10;
+  --rose: 201 72 107;
+  --danger: 190 30 52;
+  --highlight: 255 200 150;
+
+  --radius-card: 20px;
+  --radius-control: 14px;
+  --radius-sheet: 28px;
 }
 
 .dark {
-  --highlight: 122 98 0;
-  --surface: 15 18 28;
-  --surface-dim: 17 11 26;
-  --surface-bright: 51 38 70;
-  --sc-lowest: 22 26 39;
-  --sc-low: 20 24 36;
-  --sc: 27 32 47;
-  --sc-high: 34 40 58;
-  --sc-highest: 43 50 70;
-  --surface-raised: 22 26 39;
-  --ink: 234 237 248;
-  --ink-muted: 170 178 204;
-  --ink-faint: 120 128 156;
-  --outline: 110 119 150;
-  --outline-variant: 48 55 78;
-  --border: 48 55 78;
-  --accent: 167 186 255;
-  --on-accent: 12 26 90;
-  --accent-soft: 40 58 130;
-  --on-accent-soft: 222 229 255;
-  --accent-hover: 214 192 244;
-  --accent-pressed: 205 183 236;
-  --accent-border: 111 97 129;
-  --accent-ink: 167 186 255;
-  --secondary: 188 203 177;
-  --on-secondary: 55 68 48;
-  --secondary-container: 29 41 23;
-  --on-secondary-container: 153 168 143;
-  --tertiary: 239 255 219;
-  --on-tertiary: 62 106 26;
-  --tertiary-container: 198 251 153;
-  --on-tertiary-container: 54 97 18;
-  --danger: 253 111 133;
-  --on-solid: 73 0 19;
-  --danger-container: 138 22 50;
-  --on-danger-container: 255 151 163;
-  --forest: 91 214 171;
-  --forest-container: 0 76 56;
-  --on-forest-container: 127 249 203;
-  --saffron: 255 177 87;
-  --saffron-container: 97 57 0;
-  --on-saffron-container: 255 220 188;
-  --rose: 255 166 210;
-  --rose-container: 130 0 89;
-  --on-rose-container: 255 216 232;
-  --inverse-surface: 254 247 255;
-  --inverse-on-surface: 90 82 100;
-  --inverse-primary: 107 84 141;
-  --scrim: 0 0 0;
+  --surface: 0 0 0;
+  --surface-raised: 17 17 17;
+  --surface-sunk: 28 28 28;
+  --surface-deep: 40 40 40;
+  --ink: 250 250 248;
+  --ink-muted: 170 170 166;
+  --ink-faint: 118 118 114;
+  --border: 44 44 42;
   --shadow: 0 0 0;
+  --scrim: 0 0 0;
+
+  --accent: 255 80 25;
+  --accent-hover: 255 100 50;
+  --accent-pressed: 240 70 16;
+  --accent-soft: 54 24 12;
+  --accent-border: 122 52 28;
+  --accent-ink: 255 112 66;
+  --on-accent: 10 10 10;
+  --on-solid: 10 10 10;
+
+  --forest: 84 202 142;
+  --saffron: 245 190 72;
+  --rose: 240 116 150;
+  --danger: 255 107 125;
+  --highlight: 124 54 22;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -139,25 +90,9 @@
   }
 }
 
-/* Settings → Appearance → Motion */
-.reduce-motion *,
-.reduce-motion *::before,
-.reduce-motion *::after {
-  transition-duration: 90ms !important;
-  animation-duration: 90ms !important;
-}
-
-.no-motion *,
-.no-motion *::before,
-.no-motion *::after {
-  animation-duration: 0.001ms !important;
-  animation-iteration-count: 1 !important;
-  transition-duration: 0.001ms !important;
-}
-
 html {
   accent-color: rgb(var(--accent));
-  caret-color: rgb(var(--accent));
+  caret-color: rgb(var(--accent-ink));
   -webkit-tap-highlight-color: transparent;
   color-scheme: light;
 }
@@ -165,7 +100,7 @@ html.dark {
   color-scheme: dark;
 }
 ::selection {
-  background-color: rgb(var(--accent) / 0.28);
+  background-color: rgb(var(--accent) / 0.3);
 }
 
 html,
@@ -174,18 +109,17 @@ body,
   height: 100%;
 }
 
-/* Bengali letters are not in Google Sans Flex, so they fall through to Tiro Bangla.
+/* Bengali letters are not in Lexend, so they fall through to Anek Bangla and Tiro Bangla.
    `overflow-wrap: anywhere` lets a long unbroken string wrap inside its card. */
 body {
   @apply bg-surface text-ink antialiased;
   font-family: 'Lexend Variable', 'Anek Bangla Variable', 'Tiro Bangla', system-ui, sans-serif;
   font-weight: 350;
   overflow-wrap: anywhere;
-  transition: background-color 300ms var(--ease-effects), color 300ms var(--ease-effects);
+  transition: background-color 200ms ease-out, color 200ms ease-out;
 }
 
-/* A border only shows where a screen gives it an explicit colour (outlined
-   cards and buttons use outline-variant). */
+/* A border only shows where a screen gives it an explicit colour. */
 * {
   border-color: transparent;
 }
@@ -200,11 +134,11 @@ body {
 /* Scrollbars follow the palette (desktop browsers). */
 * {
   scrollbar-width: thin;
-  scrollbar-color: rgb(var(--outline-variant)) transparent;
+  scrollbar-color: rgb(var(--surface-deep)) transparent;
 }
 
 /* Old markup used white/black overlays made for dark glass. They are mapped to
-   state-layer tints of the text colour so they read on every palette. */
+   tints of the text colour so they read in both modes. */
 .bg-white\/5,
 .hover\:bg-white\/5:hover,
 .active\:bg-white\/5:active {
@@ -219,10 +153,9 @@ body {
 .bg-black\/30,
 .bg-black\/40,
 .bg-black\/50 {
-  background-color: rgb(var(--scrim) / 0.4) !important;
+  background-color: rgb(var(--scrim) / 0.45) !important;
 }
 .backdrop-blur-sm,
-.backdrop-blur-glass,
 .backdrop-blur,
 .backdrop-blur-md,
 .backdrop-blur-lg,
@@ -230,23 +163,19 @@ body {
   -webkit-backdrop-filter: none !important;
   backdrop-filter: none !important;
 }
-.app-backdrop,
-.glass-edge::before {
-  display: none;
-}
 
 @keyframes toast-in {
   from {
     opacity: 0;
-    transform: translateY(12px) scale(0.96);
+    transform: translateY(10px);
   }
   to {
     opacity: 1;
-    transform: translateY(0) scale(1);
+    transform: translateY(0);
   }
 }
 .toast-enter {
-  animation: toast-in 320ms var(--ease-spatial);
+  animation: toast-in 200ms ease-out;
 }
 
 /* Opacity only: a transform on the page would become the anchor for the fixed
@@ -260,39 +189,15 @@ body {
   }
 }
 .page-transition {
-  animation: page-fade-in 220ms var(--ease-effects);
-}
-
-/* A slow drift for the soft colour blobs behind hero cards. */
-@keyframes blob-drift {
-  0%,
-  100% {
-    transform: translate3d(0, 0, 0) rotate(0deg) scale(1);
-  }
-  50% {
-    transform: translate3d(6%, -4%, 0) rotate(18deg) scale(1.06);
-  }
-}
-
-/* Wavy progress: the wave slides along its own length. */
-@keyframes wave-slide {
-  from {
-    transform: translateX(0);
-  }
-  to {
-    transform: translateX(-24px);
-  }
+  animation: page-fade-in 180ms ease-out;
 }
 
 @layer components {
-  /* Small label that sits above a section or number: Material "label large",
-     sentence case, medium weight. */
+  /* Small label that sits above a section or number. */
   .eyebrow {
     @apply text-[0.8125rem] font-semibold tracking-[0.01em] text-ink-muted;
   }
 
-  /* Headlines that used the old editorial serif now take the Expressive
-     headline voice: heavier, tighter, upright. Explicit weight classes win. */
   .font-serif {
     font-weight: 700;
     letter-spacing: -0.025em;
@@ -305,13 +210,13 @@ body {
     letter-spacing: -0.02em;
   }
 
-  /* A page of the book: white, one hairline edge. */
+  /* A page of the book: a raised sheet with one hairline edge. */
   .sheet-paper {
-    @apply rounded-card border border-outline-variant bg-surface-container-lowest;
+    @apply rounded-card border border-border bg-surface-raised;
   }
   /* Rows on a page are separated by ruled lines. */
   .ruled > * + * {
-    border-top: 1px solid rgb(var(--outline-variant));
+    border-top: 1px solid rgb(var(--border));
   }
   /* A highlighter pass behind a few words. */
   .marker {
@@ -320,42 +225,5 @@ body {
     box-decoration-break: clone;
     -webkit-box-decoration-break: clone;
     padding: 0 0.15em;
-  }
-
-  /* State layer: a tint of the content colour that fades in on hover and
-     press, drawn over the element without touching its own background. */
-  .state-layer {
-    position: relative;
-    isolation: isolate;
-  }
-  .state-layer::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    border-radius: inherit;
-    background: currentColor;
-    opacity: 0;
-    transition: opacity 200ms var(--ease-effects);
-    pointer-events: none;
-    z-index: -1;
-  }
-  .state-layer:hover::after {
-    opacity: 0.08;
-  }
-  .state-layer:focus-visible::after {
-    opacity: 0.1;
-  }
-  .state-layer:active::after {
-    opacity: 0.12;
-  }
-
-  /* Shape morph: fully round at rest, squarer while pressed. */
-  .morph {
-    transition:
-      border-radius 360ms var(--ease-spatial-fast),
-      transform 360ms var(--ease-spatial-fast),
-      background-color 200ms var(--ease-effects),
-      color 200ms var(--ease-effects),
-      box-shadow 200ms var(--ease-effects);
   }
 }

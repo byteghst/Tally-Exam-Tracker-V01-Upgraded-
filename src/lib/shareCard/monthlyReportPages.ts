@@ -1,3 +1,4 @@
+import { LOGO_ASPECT } from './brandLogo';
 import type { MonthlyReport, ReportExam } from '@/lib/monthlyReport';
 import type { ExamType } from '@/types';
 
@@ -34,19 +35,19 @@ const EMPTY_H = 130;
 // Brand tokens as literal hex: canvas drawing happens outside the CSS cascade.
 // Warm paper and ink with a persimmon accent; no blue anywhere.
 const COLOR = {
-  bg: '#F6F1E8',
-  panel: '#FBF8F2',
-  ink: '#1C1814',
-  inkMuted: '#686056',
-  inkFaint: '#92897D',
-  accent: '#D94F2D',
-  accentSoft: '#F9E3D8',
-  success: '#2F7D5B',
-  warning: '#C98B12',
-  danger: '#A82038',
+  bg: '#F5F5F3',
+  panel: '#FFFFFF',
+  ink: '#0A0A0A',
+  inkMuted: '#52524F',
+  inkFaint: '#7C7C78',
+  accent: '#FF5019',
+  accentSoft: '#FFE9DF',
+  success: '#1C7A54',
+  warning: '#BE800A',
+  danger: '#BE1E34',
   low: '#C9486B',
-  border: '#DDD5C7',
-  track: '#EAE3D6'
+  border: '#DEDED9',
+  track: '#E6E6E2'
 };
 
 // Same font roles as the app (bundled via @fontsource; loaded by prepareCardAssets()).
@@ -225,18 +226,11 @@ function addRowList<T>(flow: Flow, spec: RowListSpec<T>) {
 const HEADER_H = 216;
 
 function drawHeader(ctx: Ctx, r: MonthlyReport, logo: HTMLImageElement | null | undefined, y: number) {
-  const midY = y + 22;
   if (logo) {
     ctx.imageSmoothingEnabled = true;
     ctx.imageSmoothingQuality = 'high';
-    ctx.drawImage(logo, PAD, midY - 28, 56, 56);
+    ctx.drawImage(logo, PAD - 6, y, 72 * LOGO_ASPECT, 72);
   }
-  const wordX = PAD + 56 + 18;
-  const wordFont = `600 34px ${FONT_DISPLAY}`;
-  put(ctx, 'Tally', wordX, midY, wordFont, COLOR.ink, 'left', 'middle');
-  ctx.font = wordFont;
-  const tallyW = ctx.measureText('Tally').width;
-  put(ctx, '.', wordX + tallyW, midY, wordFont, COLOR.accent, 'left', 'middle');
 
   put(ctx, 'Monthly Report', PAD, y + 146, `700 56px ${FONT_DISPLAY}`, COLOR.ink);
   put(ctx, r.label, PAD, y + 194, `400 30px ${FONT_UI}`, COLOR.inkMuted);
@@ -489,14 +483,8 @@ function drawRunningHeader(ctx: Ctx, r: MonthlyReport, logo: HTMLImageElement | 
   if (logo) {
     ctx.imageSmoothingEnabled = true;
     ctx.imageSmoothingQuality = 'high';
-    ctx.drawImage(logo, PAD, midY - 18, 36, 36);
+    ctx.drawImage(logo, PAD - 4, midY - 28, 56 * LOGO_ASPECT, 56);
   }
-  const wordX = PAD + 36 + 12;
-  const wordFont = `600 26px ${FONT_DISPLAY}`;
-  put(ctx, 'Tally', wordX, midY, wordFont, COLOR.ink, 'left', 'middle');
-  ctx.font = wordFont;
-  const w = ctx.measureText('Tally').width;
-  put(ctx, '.', wordX + w, midY, wordFont, COLOR.accent, 'left', 'middle');
   put(ctx, `Monthly Report · ${r.label}`, PAGE_WIDTH - PAD, midY, `500 20px ${FONT_UI}`, COLOR.inkFaint, 'right', 'middle');
   hline(ctx, PAD, PAGE_WIDTH - PAD, 96, COLOR.border, 2);
 }

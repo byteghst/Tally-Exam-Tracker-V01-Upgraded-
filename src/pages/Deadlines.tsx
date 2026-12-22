@@ -94,10 +94,10 @@ export function Deadlines() {
 
       {next && (
         <Rise className="sheet-paper p-5">
-          <p className={clsx('text-label-lg', next.dueDate < today ? 'text-danger' : 'text-ink-muted')}>
+          <p className={clsx('text-sm font-semibold', next.dueDate < today ? 'text-danger' : 'text-ink-muted')}>
             {next.dueDate < today ? 'Most overdue' : 'Next deadline'}
           </p>
-          <p className="mt-2 font-serif text-headline-md text-ink">{next.title}</p>
+          <p className="mt-2 font-serif text-[1.75rem] leading-[1.2] text-ink">{next.title}</p>
           <p className="mt-1 text-sm text-ink-muted">
             {[formatDate(next.dueDate), formatTime12(next.dueTime)].filter(Boolean).join(', ')}
           </p>

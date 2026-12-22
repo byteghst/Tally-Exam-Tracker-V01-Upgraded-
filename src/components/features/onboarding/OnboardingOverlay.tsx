@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { FileSpreadsheet, SlidersHorizontal, CalendarDays, RefreshCw } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { PopupFrame } from '@/components/ui/Popup';
-import { TallyMark } from '@/components/ui/TallyMark';
+import { BrandLogo } from '@/components/ui/BrandLogo';
 import { useSettingsStore } from '@/store/settingsStore';
 
 const HIGHLIGHTS = [
@@ -41,12 +41,7 @@ export function OnboardingOverlay() {
   return (
     <PopupFrame open={!closing} labelledBy="onboarding-title" className="max-w-md">
       <div className="p-6">
-        <div className="flex items-center gap-2.5">
-          <TallyMark size={30} />
-          <span className="font-display text-lg font-semibold text-ink">
-            Tally<span className="text-accent">.</span>
-          </span>
-        </div>
+        <BrandLogo height={52} className="-ml-1" />
 
         <p className="eyebrow mt-6">First time here</p>
         <h1 id="onboarding-title" className="mt-2 font-serif text-[2.6rem] leading-[0.95] tracking-tight text-ink">

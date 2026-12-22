@@ -10,7 +10,7 @@ import { useSettingsStore } from '@/store/settingsStore';
 import type { Deadline } from '@/store/deadlineStore';
 import { toISODate } from '@/lib/dates';
 import { fileSlug } from '@/lib/deadlineFormat';
-import { loadTallyLogo } from '@/lib/shareCard/drawExamTrendCard';
+import { loadBrandLogos, type BrandLogos } from '@/lib/shareCard/brandLogo';
 import { prepareCardFonts, cardSampleText } from '@/lib/shareCard/prepareFonts';
 import {
   drawDeadlineCard,
@@ -52,7 +52,7 @@ function blobToBase64(blob: Blob): Promise<string> {
 export function DeadlineCardSheet({ deadline, onClose }: DeadlineCardSheetProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const rafRef = useRef<number>();
-  const logoRef = useRef<HTMLImageElement | null>(null);
+  const logoRef = useRef<BrandLogos | null>(null);
   const readyRef = useRef(false);
   const [theme, setTheme] = useState<DeadlineCardTheme>('paper');
   const [canShareFiles, setCanShareFiles] = useState(false);
@@ -104,7 +104,7 @@ export function DeadlineCardSheet({ deadline, onClose }: DeadlineCardSheetProps)
     async function run() {
       const d = dataRef.current;
       const sample = cardSampleText([d.title, d.notes ?? '', d.category ?? ''], d.name);
-      const [logo] = await Promise.all([loadTallyLogo(), prepareCardFonts(sample)]);
+      const [logo] = await Promise.all([loadBrandLogos(), prepareCardFonts(sample)]);
       if (cancelled) return;
       logoRef.current = logo;
 

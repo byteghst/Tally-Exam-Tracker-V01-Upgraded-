@@ -13,7 +13,7 @@ export const PROHIBITED_CHANNEL_ID = 'tally-prohibited';
 /** White Tally glyph added to the Android project at build time (see ci/force-signing.sh). */
 const SMALL_ICON = 'ic_stat_tally';
 /** Persimmon: tints the notification icon and the phone's notification light. */
-const ICON_COLOR = '#D94F2D';
+const ICON_COLOR = '#FF5019';
 const PRAYER_COLOR = '#2F7D5B';
 const PROHIBITED_COLOR = '#A82038';
 /** Dispatch this on `window` to make the sync hook re-plan and re-schedule right away. */

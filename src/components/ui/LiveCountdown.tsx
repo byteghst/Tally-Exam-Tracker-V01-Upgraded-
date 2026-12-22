@@ -23,13 +23,13 @@ function Tile({ value, label, hot }: { value: string; label: string; hot?: boole
     <div className="flex flex-1 flex-col items-center px-1 py-3">
       <span
         className={clsx(
-          'font-numeric text-headline-md leading-none tabular-nums',
+          'font-numeric text-[1.75rem] leading-[1.2] leading-none tabular-nums',
           hot ? 'text-accent' : 'text-ink'
         )}
       >
         {value}
       </span>
-      <span className="mt-1.5 text-label-md !font-normal text-ink-muted">{label}</span>
+      <span className="mt-1.5 text-xs font-semibold !font-normal text-ink-muted">{label}</span>
     </div>
   );
 }
@@ -62,8 +62,8 @@ export function LiveCountdown({
 
   if (r.past) {
     return (
-      <div role="timer" className={clsx('rounded-[20px] bg-danger-container px-4 py-3', className)}>
-        <p className="font-serif text-headline-sm leading-none text-danger-on-container">{pastLabel}</p>
+      <div role="timer" className={clsx('rounded-[20px] bg-danger/15 px-4 py-3', className)}>
+        <p className="font-serif text-[1.5rem] leading-none text-danger">{pastLabel}</p>
         <p className="mt-2 font-numeric text-sm tabular-nums text-ink-muted">
           {formatCompact(r)}
           {pastSuffix}
@@ -76,7 +76,7 @@ export function LiveCountdown({
   const urgent = r.days === 0 && r.hours === 0;
 
   return (
-    <div role="timer" aria-live="off" className={clsx('flex divide-x divide-outline-variant rounded-control border border-outline-variant bg-surface-container-lowest text-ink', className)}>
+    <div role="timer" aria-live="off" className={clsx('flex divide-x divide-border rounded-control border border-border bg-surface-raised text-ink', className)}>
       {r.days > 0 && <Tile value={String(r.days)} label="Days" />}
       <Tile value={pad(r.hours)} label="Hours" hot={urgent} />
       <Tile value={pad(r.minutes)} label="Min" hot={urgent} />

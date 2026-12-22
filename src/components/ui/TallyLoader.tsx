@@ -26,7 +26,7 @@ interface TallyLoaderProps {
   /** Width in pixels. */
   size?: number;
   label?: string;
-  /** 'onAccent' draws the mark for use on top of a persimmon fill (white bars, dark slash). */
+  /** 'onAccent' draws the mark for use on top of a orange fill (black bars, white slash). */
   tone?: 'default' | 'onAccent';
 }
 
@@ -48,7 +48,7 @@ export function TallyLoader({ size = 96, label = 'Loading', tone = 'default' }: 
         <polygon
           points="247,701 1007,374 1007,475 247,801"
           mask={`url(#${maskId})`}
-          style={{ fill: tone === 'onAccent' ? 'rgb(var(--ink))' : 'rgb(var(--accent))' }}
+          style={{ fill: tone === 'onAccent' ? '#FFFFFF' : 'rgb(var(--accent))' }}
         />
       </svg>
     </div>

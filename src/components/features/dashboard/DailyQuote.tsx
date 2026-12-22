@@ -65,7 +65,7 @@ export function DailyQuote() {
     return (
       <Rise>
         <div className="border-l-4 border-l-danger py-1 pl-4">
-          <p className="text-label-lg text-ink-muted">Quote of the day</p>
+          <p className="text-sm font-semibold text-ink-muted">Quote of the day</p>
           <p className="mt-2 font-quote text-lg italic text-ink-muted">
             {loaded ? 'Today\u2019s quote will appear here.' : '\u00a0'}
           </p>
@@ -85,7 +85,7 @@ export function DailyQuote() {
         className="group block w-full border-l-4 border-l-danger py-1 pl-4 text-left"
       >
         <span className="flex items-baseline justify-between gap-3">
-          <span className="text-label-lg text-ink-muted">Quote of the day</span>
+          <span className="text-sm font-semibold text-ink-muted">Quote of the day</span>
           <span className="font-hand text-xl text-ink-muted">{day}</span>
         </span>
         <span className={`mt-2 block font-quote italic text-ink ${sizeFor(quote.quote)}`}>
@@ -93,7 +93,7 @@ export function DailyQuote() {
         </span>
         <span className="mt-2 flex items-center justify-between gap-3">
           <span className="min-w-0 truncate text-sm text-ink-muted">{quote.author}</span>
-          <span className="inline-flex shrink-0 items-center gap-1.5 text-label-lg text-accent">
+          <span className="inline-flex shrink-0 items-center gap-1.5 text-sm font-semibold text-accent">
             {quote.cardUrl ? (
               <>
                 <ImageDown size={15} /> Card

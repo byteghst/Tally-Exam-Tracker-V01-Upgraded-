@@ -36,8 +36,8 @@ export function ExamCountdownHero({ exam, onAddExam }: ExamCountdownHeroProps) {
     return (
       <Rise>
         <GlassCard className="p-6">
-          <p className="text-label-lg text-ink-muted">Next exam</p>
-          <p className="mt-5 font-serif text-display-sm text-ink">Nothing ahead.</p>
+          <p className="text-sm font-semibold text-ink-muted">Next exam</p>
+          <p className="mt-5 font-serif text-[2.25rem] leading-[1.12] text-ink">Nothing ahead.</p>
           <p className="mt-3 max-w-xs text-ink-muted">Exams you add will show up here with a live countdown.</p>
           <Button size="sm" variant="secondary" className="mt-5" onClick={onAddExam}>
             Add exam
@@ -54,11 +54,11 @@ export function ExamCountdownHero({ exam, onAddExam }: ExamCountdownHeroProps) {
     <Rise>
       <article className="sheet-paper p-5">
         <div className="flex items-center justify-between gap-3">
-          <p className="text-label-lg text-ink-muted">Next exam</p>
-          <span className="rounded-full bg-accent-soft px-3 py-1 text-label-md capitalize text-accent-on-soft">{exam.type}</span>
+          <p className="text-sm font-semibold text-ink-muted">Next exam</p>
+          <span className="rounded-full bg-accent-soft px-3 py-1 text-xs font-semibold capitalize text-ink">{exam.type}</span>
         </div>
 
-        <h2 className="mt-2 font-serif text-headline-md text-ink">{exam.name}</h2>
+        <h2 className="mt-2 font-serif text-[1.75rem] leading-[1.2] text-ink">{exam.name}</h2>
         <p className="mt-1 text-sm text-ink-muted">
           {formatDate(exam.date)}
           {exam.startTime ? ` at ${formatTime12(exam.startTime)}` : ''}
@@ -86,7 +86,7 @@ export function ExamCountdownHero({ exam, onAddExam }: ExamCountdownHeroProps) {
 
         <Link
           to={`/exams/${exam.id}`}
-          className="group mt-5 flex h-14 w-full items-center justify-center gap-2 rounded-control bg-accent text-title-md text-accent-on shadow-key active:translate-y-[3px] active:shadow-none"
+          className="group mt-5 flex h-14 w-full items-center justify-center gap-2 rounded-control bg-accent text-base font-semibold leading-snug text-accent-on shadow-key active:translate-y-[3px] active:shadow-none"
         >
           Open exam
           <ArrowRight size={18} className="transition-transform duration-300 group-hover:translate-x-1" />

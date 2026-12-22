@@ -3,20 +3,17 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <meta name="theme-color" content="#FFF7FD" />
+    <meta name="theme-color" content="#F5F5F3" />
     <title>Tally</title>
-    <!-- Restores the last Material theme before anything is painted, so a cold start never flashes the wrong colours. -->
+    <!-- Applies the remembered light/dark choice before anything is painted, so a cold start never flashes the wrong colours. -->
     <script>
       (function () {
         try {
-          var t = JSON.parse(localStorage.getItem('tally-theme-v3') || 'null');
-          if (!t || !t.vars) return;
-          var r = document.documentElement;
-          for (var k in t.vars) r.style.setProperty(k, t.vars[k]);
-          if (t.dark) r.classList.add('dark');
-          if (t.px) r.style.fontSize = t.px + 'px';
+          var saved = localStorage.getItem('tally-theme-v4');
+          var dark = saved === 'dark' || ((!saved || saved === 'system') && window.matchMedia('(prefers-color-scheme: dark)').matches);
+          if (dark) document.documentElement.classList.add('dark');
           var m = document.querySelector('meta[name="theme-color"]');
-          if (m && t.bar) m.setAttribute('content', t.bar);
+          if (m) m.setAttribute('content', dark ? '#000000' : '#F5F5F3');
         } catch (e) {}
       })();
     </script>
@@ -26,43 +23,23 @@
     <link rel="manifest" href="%BASE_URL%manifest.webmanifest" />
     <!-- Fonts are bundled via @fontsource (see src/main.tsx), so they work offline. -->
     <!-- Boot screen: shown while the app's code loads, before React starts. React
-         replaces it as soon as it mounts. Same motion as the in-app TallyLoader. -->
+         replaces it as soon as it mounts. It shows the logo for the current mode. -->
     <style>
-      /* --ac is the logo's orange stroke: brand colour, unchanged. */
-      .boot{--bg:rgb(var(--surface,255 247 253));--bink:rgb(var(--ink,31 26 33));--ac:#FE5018;position:fixed;inset:0;display:grid;place-items:center;background:var(--bg)}
-      @media (prefers-color-scheme:dark){html:not(.dark) .boot{--bg:#141311;--bink:#ECE8E0}}
-      .boot svg{width:120px;display:block;animation:bf 2.8s linear infinite}
-      .boot .b{fill:var(--bink);transform-box:fill-box;transform-origin:bottom;transform:scaleY(0)}
-      .boot .b1{animation:b1 2.8s cubic-bezier(.2,.8,.2,1) infinite}
-      .boot .b2{animation:b2 2.8s cubic-bezier(.2,.8,.2,1) infinite}
-      .boot .b3{animation:b3 2.8s cubic-bezier(.2,.8,.2,1) infinite}
-      .boot .b4{animation:b4 2.8s cubic-bezier(.2,.8,.2,1) infinite}
-      .boot .w{stroke:#fff;stroke-width:520;fill:none;stroke-dasharray:1;stroke-dashoffset:1;animation:bw 2.8s cubic-bezier(.3,.7,.2,1) infinite}
-      .boot polygon{fill:var(--ac)}
-      @keyframes b1{0%{transform:scaleY(0)}22%,100%{transform:scaleY(1)}}
-      @keyframes b2{0%,3%{transform:scaleY(0)}25%,100%{transform:scaleY(1)}}
-      @keyframes b3{0%,6%{transform:scaleY(0)}28%,100%{transform:scaleY(1)}}
-      @keyframes b4{0%,9%{transform:scaleY(0)}31%,100%{transform:scaleY(1)}}
-      @keyframes bw{0%,38%{stroke-dashoffset:1}62%,100%{stroke-dashoffset:0}}
-      @keyframes bf{0%,88%{opacity:1}97%,100%{opacity:0}}
-      @media (prefers-reduced-motion:reduce){.boot svg{animation:none}.boot .b{transform:none;animation:none}.boot .w{animation:none;stroke-dashoffset:0}}
+      .boot{position:fixed;inset:0;display:grid;place-items:center;background:#F5F5F3}
+      .boot img{width:min(64vw,300px);height:auto;display:block;animation:bp 1.8s ease-in-out infinite}
+      .boot .bd{display:none}
+      html.dark .boot{background:#000}
+      html.dark .boot .bl{display:none}
+      html.dark .boot .bd{display:block}
+      @keyframes bp{0%,100%{opacity:1}50%{opacity:.55}}
+      @media (prefers-reduced-motion:reduce){.boot img{animation:none}}
     </style>
   </head>
   <body>
     <div id="root">
       <div class="boot" role="status" aria-label="Loading">
-        <svg viewBox="227 295 800 652" aria-hidden="true">
-          <defs>
-            <mask id="bm" maskUnits="userSpaceOnUse" x="0" y="0" width="1254" height="1254">
-              <path class="w" d="M1050 411 210 773" pathLength="1" />
-            </mask>
-          </defs>
-          <rect class="b b1" x="376" y="315" width="92" height="612" />
-          <rect class="b b2" x="515" y="315" width="90" height="612" />
-          <rect class="b b3" x="651" y="315" width="89" height="612" />
-          <rect class="b b4" x="787" y="315" width="92" height="612" />
-          <polygon points="247,701 1007,374 1007,475 247,801" mask="url(#bm)" />
-        </svg>
+        <img class="bl" src="/src/assets/brand/tally-light.svg" alt="Tally by nexa" width="300" height="150" />
+        <img class="bd" src="/src/assets/brand/tally-dark.svg" alt="Tally by nexa" width="300" height="150" />
       </div>
     </div>
     <script type="module" src="/src/main.tsx"></script>

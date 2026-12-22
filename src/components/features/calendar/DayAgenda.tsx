@@ -18,7 +18,7 @@ export function DayAgenda({ exams }: DayAgendaProps) {
   if (exams.length === 0) {
     return (
       <GlassCard className="p-5">
-        <p className="font-serif text-headline-sm text-ink">Nothing on this day.</p>
+        <p className="font-serif text-[1.5rem] leading-[1.25] text-ink">Nothing on this day.</p>
         <p className="mt-3 text-sm text-ink-muted">Exams for the selected date will show up here.</p>
       </GlassCard>
     );

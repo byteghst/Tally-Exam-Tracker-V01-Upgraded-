@@ -1,54 +1,33 @@
 import { useEffect } from 'react';
 import { useSettingsStore } from '@/store/settingsStore';
-import { applyTheme, hasPersistedTheme } from '@/lib/theme/apply';
+
+/** Remembers the last resolved look so a cold start paints the right colours (see index.html). */
+export const THEME_STORAGE_KEY = 'tally-theme-v4';
 
 /**
- * Builds the Material 3 Expressive scheme from Settings → Appearance (palette,
- * style, contrast, light/dark, true black, shape, text size, motion) and writes
- * it onto <html>. Follows the phone's own dark mode when the theme is "system".
+ * Light, dark or follow-the-phone. The only thing this does is switch the
+ * `dark` class on <html>: every colour for both modes lives in globals.css.
  */
 export function useTheme() {
-  const settings = useSettingsStore((s) => s.settings);
+  const theme = useSettingsStore((s) => s.settings.theme);
   const loaded = useSettingsStore((s) => s.loaded);
 
   useEffect(() => {
-    // Before the saved settings arrive, keep the look remembered from last time
-    // instead of flashing the defaults.
-    if (!loaded && hasPersistedTheme()) return;
-
+    // Until the saved settings arrive, keep the look the boot script already applied.
+    if (!loaded) return;
     const mq = window.matchMedia('(prefers-color-scheme: dark)');
     const run = () => {
-      const dark = settings.theme === 'dark' || (settings.theme === 'system' && mq.matches);
-      applyTheme(
-        {
-          palette: settings.palette ?? 'fountain',
-          customSeed: settings.customSeed,
-          style: settings.schemeStyle ?? 'vibrant',
-          contrast: settings.contrast ?? 'standard',
-          dark,
-          amoled: settings.amoled === true
-        },
-        {
-          shape: settings.shapeStyle ?? 'expressive',
-          textScale: settings.textScale ?? 'default',
-          motion: settings.animationLevel ?? 'full'
-        }
-      );
+      const dark = theme === 'dark' || (theme === 'system' && mq.matches);
+      document.documentElement.classList.toggle('dark', dark);
+      try {
+        localStorage.setItem(THEME_STORAGE_KEY, theme === 'system' ? 'system' : dark ? 'dark' : 'light');
+      } catch {
+        // storage blocked: the app just paints from the system setting next time
+      }
     };
     run();
-    if (settings.theme !== 'system') return;
+    if (theme !== 'system') return;
     mq.addEventListener('change', run);
     return () => mq.removeEventListener('change', run);
-  }, [
-    loaded,
-    settings.theme,
-    settings.palette,
-    settings.customSeed,
-    settings.schemeStyle,
-    settings.contrast,
-    settings.amoled,
-    settings.shapeStyle,
-    settings.textScale,
-    settings.animationLevel
-  ]);
+  }, [loaded, theme]);
 }
