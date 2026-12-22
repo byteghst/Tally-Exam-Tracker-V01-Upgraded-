@@ -15,6 +15,7 @@ import { useSettingsStore } from '@/store/settingsStore';
 import { useAuthStore } from '@/store/authStore';
 import { useUIStore } from '@/store/uiStore';
 import { useQuoteStore } from '@/store/quoteStore';
+import { usePrayerStore } from '@/store/prayerStore';
 import { checkIsAdmin } from '@/lib/quotes/api';
 import { disableQuotePush, enableQuotePush, isQuotePushEnabled, pushSupported } from '@/lib/push';
 import {
@@ -97,6 +98,8 @@ export function Settings() {
   const [native, setNative] = useState<NativeReminderStatus | null>(null);
   const isNative = Capacitor.isNativePlatform();
   const navigate = useNavigate();
+  const prayerEnabled = usePrayerStore((s) => s.enabled);
+  const setPrayerEnabled = usePrayerStore((s) => s.setEnabled);
   const openQuote = useQuoteStore((s) => s.openLatest);
   const [quotePush, setQuotePush] = useState(isQuotePushEnabled);
   const [isAdmin, setIsAdmin] = useState(false);
@@ -248,6 +251,16 @@ export function Settings() {
             onChange={(density) => updateSettings({ density })}
           />
         </div>
+      </Section>
+
+      <Section label="Prayer times" card>
+        <ToggleRow
+          label="Prayer times"
+          hint="Dashboard button, prayer reminders and the Friday Jumma popup"
+          checked={prayerEnabled}
+          onChange={setPrayerEnabled}
+        />
+        <p className="mt-3 text-xs text-ink-faint">On Fridays, Dhuhr is shown as Jumma.</p>
       </Section>
 
       <Section label="Notifications" card>

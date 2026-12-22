@@ -4,7 +4,7 @@ import { Check } from 'lucide-react';
 import { clsx } from 'clsx';
 import { parseISODate } from '@/lib/dates';
 import { EASE_OUT } from '@/lib/motion';
-import type { DayPrayers, PrayerKey } from '@/lib/prayer/times';
+import { prayerName, type DayPrayers, type PrayerKey } from '@/lib/prayer/times';
 import { lastDays, PRAYER_KEYS } from '@/store/prayerLogStore';
 
 /** Light to dark: how strong the fill is for 1, 2, 3 and 4 prayers. A full day turns forest green and glows. */
@@ -139,6 +139,8 @@ export function PrayerWeekStrip({
               {day.windows.map((w) => {
                 const prayed = (logDays[selected] ?? []).includes(w.key);
                 const isLocked = locked(selected, w.start);
+                // named for the day being edited, not for today
+                const name = prayerName(w.key, parseISODate(selected));
                 return (
                   <li key={w.key} className="flex flex-1 flex-col items-center gap-1.5">
                     <button
@@ -148,8 +150,8 @@ export function PrayerWeekStrip({
                       aria-pressed={prayed}
                       aria-label={
                         isLocked
-                          ? `${w.name} has not started yet`
-                          : `Mark ${w.name} as ${prayed ? 'not prayed' : 'prayed'}`
+                          ? `${name} has not started yet`
+                          : `Mark ${name} as ${prayed ? 'not prayed' : 'prayed'}`
                       }
                       className={clsx(
                         'flex h-9 w-9 items-center justify-center rounded-full transition-colors',
@@ -159,7 +161,7 @@ export function PrayerWeekStrip({
                     >
                       <Check size={16} strokeWidth={3} />
                     </button>
-                    <span className="text-[11px] text-ink-muted">{w.name}</span>
+                    <span className="text-[11px] text-ink-muted">{name}</span>
                   </li>
                 );
               })}

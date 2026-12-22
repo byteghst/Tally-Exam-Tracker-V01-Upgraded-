@@ -22,6 +22,23 @@ export interface ProhibitedWindow {
   detail: string;
 }
 
+const PRAYER_NAMES: Record<PrayerKey, string> = {
+  fajr: 'Fajr',
+  dhuhr: 'Dhuhr',
+  asr: 'Asr',
+  maghrib: 'Maghrib',
+  isha: 'Isha'
+};
+
+export function isFriday(date: Date): boolean {
+  return date.getDay() === 5;
+}
+
+/** A prayer's name on a given day: on Friday, Dhuhr is Jumma. The key stays 'dhuhr'. */
+export function prayerName(key: PrayerKey, date: Date): string {
+  return key === 'dhuhr' && isFriday(date) ? 'Jumma' : PRAYER_NAMES[key];
+}
+
 export interface DayPrayers {
   /** Fajr, Dhuhr, Asr, Maghrib, Isha for the day. Isha runs until the next day's Fajr. */
   windows: PrayerWindow[];
@@ -91,11 +108,11 @@ export function computeDay(date: Date, lat: number, lng: number): DayPrayers {
 
   return {
     windows: [
-      { key: 'fajr', name: 'Fajr', start: fajr, end: today.sunrise },
-      { key: 'dhuhr', name: 'Dhuhr', start: dhuhr, end: today.asr },
-      { key: 'asr', name: 'Asr', start: today.asr, end: sunset },
-      { key: 'maghrib', name: 'Maghrib', start: maghrib, end: today.isha },
-      { key: 'isha', name: 'Isha', start: today.isha, end: nextFajr }
+      { key: 'fajr', name: prayerName('fajr', date), start: fajr, end: today.sunrise },
+      { key: 'dhuhr', name: prayerName('dhuhr', date), start: dhuhr, end: today.asr },
+      { key: 'asr', name: prayerName('asr', date), start: today.asr, end: sunset },
+      { key: 'maghrib', name: prayerName('maghrib', date), start: maghrib, end: today.isha },
+      { key: 'isha', name: prayerName('isha', date), start: today.isha, end: nextFajr }
     ],
     prevIshaStart: yesterday.isha,
     prohibited: [
@@ -111,7 +128,7 @@ export function computeDay(date: Date, lat: number, lng: number): DayPrayers {
         name: 'Sun at its highest',
         start: shiftMinutes(dhuhr, -IF_RULES.beforeDhuhrMinutes),
         end: dhuhr,
-        detail: 'The sun is at its highest point. No prayer at all until Dhuhr begins.'
+        detail: `The sun is at its highest point. No prayer at all until ${prayerName('dhuhr', date)} begins.`
       },
       {
         key: 'sunset',

@@ -42,6 +42,7 @@ export function useNotificationSync() {
   const examsLoaded = useExamStore((s) => s.loaded);
   const { settings, updateSettings, loaded: settingsLoaded } = useSettingsStore();
   const prefs = settings.notificationPrefs;
+  const prayerEnabled = usePrayerStore((s) => s.enabled);
   const cityName = usePrayerStore((s) => s.cityName);
   const remindStart = usePrayerStore((s) => s.remindStart);
   const remindEnding = usePrayerStore((s) => s.remindEnding);
@@ -108,7 +109,7 @@ export function useNotificationSync() {
       const prayerPlan = planPrayerNotifications(
         city.lat,
         city.lng,
-        { remindStart, remindEnding, remindProhibited },
+        { enabled: prayerEnabled, remindStart, remindEnding, remindProhibited },
         prayed
       );
       syncNativeReminders(exams, prefs, prayerPlan).catch(() => {
@@ -116,7 +117,7 @@ export function useNotificationSync() {
       });
     }, SYNC_DEBOUNCE_MS);
     return () => clearTimeout(timer);
-  }, [isNative, ready, exams, prefs, resyncTick, cityName, remindStart, remindEnding, remindProhibited, prayerLog]);
+  }, [isNative, ready, exams, prefs, resyncTick, prayerEnabled, cityName, remindStart, remindEnding, remindProhibited, prayerLog]);
 
   // ---- Web: check while the app is open ----
   useEffect(() => {

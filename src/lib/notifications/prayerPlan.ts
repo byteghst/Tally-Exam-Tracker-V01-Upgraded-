@@ -10,6 +10,8 @@ export interface PlannedPrayerNotification extends PlannedNotification {
 }
 
 export interface PrayerReminderPrefs {
+  /** Prayer times switched off in Settings means no prayer notifications at all. */
+  enabled: boolean;
   /** "Asr has begun" when a prayer's time starts. */
   remindStart: boolean;
   /** "10 minutes left" before a prayer's time runs out. */
@@ -31,9 +33,9 @@ const MIN_GAP_MS = 5 * 60_000;
 
 const PATH = '/dashboard?prayer=1';
 
-function prohibitedBody(key: 'sunrise' | 'zenith' | 'sunset', endsAt: string): string {
+function prohibitedBody(key: 'sunrise' | 'zenith' | 'sunset', endsAt: string, noonName: string): string {
   if (key === 'sunrise') return `Sunrise. Do not pray until ${endsAt}.`;
-  if (key === 'zenith') return `The sun is at its highest. Do not pray until Dhuhr begins at ${endsAt}.`;
+  if (key === 'zenith') return `The sun is at its highest. Do not pray until ${noonName} begins at ${endsAt}.`;
   return `The sun is setting. No prayer until ${endsAt}. If you have not prayed Asr yet, pray it now.`;
 }
 
@@ -54,6 +56,7 @@ export function planPrayerNotifications(
   prayed: Set<string>,
   now: Date = new Date()
 ): PlannedPrayerNotification[] {
+  if (!prefs.enabled) return [];
   if (!prefs.remindStart && !prefs.remindEnding && !prefs.remindProhibited) return [];
   const out: PlannedPrayerNotification[] = [];
 
@@ -95,7 +98,7 @@ export function planPrayerNotifications(
         out.push({
           key: `prohibited-${iso}-${p.key}`,
           title: '\u26D4 Prohibited time \u2014 do not pray',
-          body: prohibitedBody(p.key, formatClock(p.end)),
+          body: prohibitedBody(p.key, formatClock(p.end), day.windows[1].name),
           fireAt: p.start,
           path: PATH,
           channel: 'prohibited'

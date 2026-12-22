@@ -3,6 +3,8 @@ import { createJSONStorage, persist } from 'zustand/middleware';
 import { DEFAULT_CITY } from '@/lib/prayer/cities';
 
 interface PrayerStore {
+  /** Prayer times as a whole: the dashboard button, reminders and the Friday popup. */
+  enabled: boolean;
   cityName: string;
   /** Notify when a prayer's time begins. */
   remindStart: boolean;
@@ -10,6 +12,7 @@ interface PrayerStore {
   remindEnding: boolean;
   /** Send a special alert when a prohibited time begins. */
   remindProhibited: boolean;
+  setEnabled: (on: boolean) => void;
   setCity: (name: string) => void;
   setRemindStart: (on: boolean) => void;
   setRemindEnding: (on: boolean) => void;
@@ -26,10 +29,12 @@ interface PrayerStore {
 export const usePrayerStore = create<PrayerStore>()(
   persist(
     (set) => ({
+      enabled: true,
       cityName: DEFAULT_CITY,
       remindStart: true,
       remindEnding: true,
       remindProhibited: true,
+      setEnabled: (enabled) => set({ enabled }),
       setCity: (cityName) => set({ cityName }),
       setRemindStart: (remindStart) => set({ remindStart }),
       setRemindEnding: (remindEnding) => set({ remindEnding }),

@@ -13,6 +13,7 @@ import {
   computeDay,
   formatClock,
   formatDuration,
+  isFriday,
   type DayPrayers,
   type PrayerKey,
   type PrayerWindow,
@@ -600,12 +601,14 @@ function PrayerOverlay({
               // time ended with no tick: missed or qada. Only judged once the log has
               // really loaded, so a failed read or being offline never shows false crosses.
               const missed = logLoaded && status === 'past' && !prayed;
+              const isJumma = w.key === 'dhuhr' && isFriday(w.start);
               return (
                 <li
                   key={w.key}
                   className={clsx(
                     'flex items-center justify-between gap-3 rounded-control px-3 py-2.5',
-                    status === 'active' ? 'bg-accent-soft' : 'bg-ink/[0.04]'
+                    status === 'active' ? 'bg-accent-soft' : isJumma ? 'bg-forest/10' : 'bg-ink/[0.04]',
+                    isJumma && 'ring-2 ring-inset ring-forest'
                   )}
                 >
                   <div className="flex items-center gap-3">
@@ -635,11 +638,16 @@ function PrayerOverlay({
                       className={clsx(
                         'text-base',
                         status === 'past' && !prayed ? 'text-ink-muted' : 'text-ink',
-                        status === 'active' && 'font-semibold'
+                        (status === 'active' || isJumma) && 'font-semibold'
                       )}
                     >
                       {w.name}
                     </span>
+                    {isJumma && (
+                      <span className="rounded-full bg-forest px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-surface-raised">
+                        Friday
+                      </span>
+                    )}
                   </div>
                   <span
                     className={clsx(

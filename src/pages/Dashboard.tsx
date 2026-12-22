@@ -9,6 +9,7 @@ import { PageLoader } from '@/components/ui/PageLoader';
 import { Stagger } from '@/components/motion/Reveal';
 import { useExamStore } from '@/store/examStore';
 import { useSettingsStore } from '@/store/settingsStore';
+import { usePrayerStore } from '@/store/prayerStore';
 import { isFirstLoad } from '@/lib/firstLoad';
 import { isPast } from '@/lib/dates';
 import { sortExamsByDateTime } from '@/lib/examSort';
@@ -17,6 +18,7 @@ export function Dashboard() {
   const { exams, hydrate: hydrateExams } = useExamStore();
   const examsFirstLoad = useExamStore(isFirstLoad);
   const { settings } = useSettingsStore();
+  const prayerEnabled = usePrayerStore((s) => s.enabled);
 
   const [examFormOpen, setExamFormOpen] = useState(false);
 
@@ -51,7 +53,7 @@ export function Dashboard() {
 
       {/* Prayer times: a floating button with the current prayer, opening a popup.
           It draws itself into document.body, so it is not part of this layout. */}
-      <PrayerFab />
+      {prayerEnabled && <PrayerFab />}
     </Stagger>
   );
 }

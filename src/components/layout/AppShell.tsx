@@ -11,6 +11,7 @@ import { SyncIndicator } from './SyncIndicator';
 import { OnboardingOverlay } from '@/components/features/onboarding/OnboardingOverlay';
 import { UpdatePrompt } from '@/components/features/update/UpdatePrompt';
 import { QuotePopup } from '@/components/features/quotes/QuotePopup';
+import { JummaPopup } from '@/components/features/prayer/JummaPopup';
 import { TallyLoader } from '@/components/ui/TallyLoader';
 import { useAuthStore } from '@/store/authStore';
 import { useExamStore } from '@/store/examStore';
@@ -98,6 +99,7 @@ export function AppShell() {
         <OnboardingOverlay />
         <UpdatePrompt />
         <QuotePopup />
+        <JummaPopup />
       </div>
     </MotionConfig>
   );
