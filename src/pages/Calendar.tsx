@@ -80,7 +80,7 @@ export function Calendar() {
           >
             <ChevronLeft size={20} />
           </button>
-          <p className="font-serif text-headline-sm text-ink">{formatMonthYear(year, month)}</p>
+          <p className="font-serif text-[1.5rem] leading-[1.25] text-ink">{formatMonthYear(year, month)}</p>
           <button
             onClick={() => goToMonth(1)}
             aria-label="Next month"

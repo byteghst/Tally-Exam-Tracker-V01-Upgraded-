@@ -243,7 +243,7 @@ export function MonthlyReportSheet({ open, onClose }: MonthlyReportSheetProps) {
             </p>
             <div className="space-y-4">
               {Array.from({ length: layout.pageCount }, (_, i) => (
-                <div key={i} className="overflow-hidden rounded-control border border-border shadow-glass">
+                <div key={i} className="overflow-hidden rounded-control border border-border ">
                   <canvas
                     ref={(el) => {
                       previewRefs.current[i] = el;

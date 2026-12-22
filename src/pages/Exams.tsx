@@ -51,10 +51,10 @@ function NextExamBanner({ exam }: { exam: Exam }) {
       <Link to={`/exams/${exam.id}`} className="block">
         <GlassCard interactive className="p-5">
           <div className="flex items-center justify-between">
-            <p className="text-label-lg text-ink-muted">Next exam</p>
-            <p className="rounded-full bg-accent-soft px-3 py-1 text-label-md capitalize text-accent-on-soft">{exam.type}</p>
+            <p className="text-sm font-semibold text-ink-muted">Next exam</p>
+            <p className="rounded-full bg-accent-soft px-3 py-1 text-xs font-semibold capitalize text-ink">{exam.type}</p>
           </div>
-          <p className="mt-2 font-serif text-headline-sm text-ink">{exam.name}</p>
+          <p className="mt-2 font-serif text-[1.5rem] leading-[1.25] text-ink">{exam.name}</p>
           <p className="mt-1 text-sm text-ink-muted">
             {formatDate(exam.date)}
             {exam.startTime ? ` at ${formatTime12(exam.startTime)}` : ''}
@@ -98,10 +98,10 @@ export function Exams() {
 
       {nextExam && <NextExamBanner exam={nextExam} />}
 
-      <Rise className="relative flex border-b border-outline-variant">
+      <Rise className="relative flex border-b border-border">
         <span
           aria-hidden
-          className="pointer-events-none absolute -bottom-px left-0 h-[3px] px-2 transition-transform duration-200 ease-emphasized"
+          className="pointer-events-none absolute -bottom-px left-0 h-[3px] px-2 transition-transform duration-200 ease-out"
           style={{
             width: `${100 / FILTERS.length}%`,
             transform: `translateX(${FILTERS.findIndex((f) => f.value === filter) * 100}%)`
@@ -117,7 +117,7 @@ export function Exams() {
               onClick={() => setFilter(f.value)}
               aria-pressed={active}
               className={clsx(
-                'relative flex min-w-0 flex-1 items-center justify-center gap-1.5 py-3 text-label-lg transition-colors',
+                'relative flex min-w-0 flex-1 items-center justify-center gap-1.5 py-3 text-sm font-semibold transition-colors',
                 active ? 'text-ink' : 'text-ink-muted hover:text-ink'
               )}
             >
@@ -133,7 +133,7 @@ export function Exams() {
           <PageLoader label="Loading exams" />
         ) : (
           <Rise>
-            <p className="font-serif text-display-sm text-ink">No exams yet.</p>
+            <p className="font-serif text-[2.25rem] leading-[1.12] text-ink">No exams yet.</p>
             <p className="mt-3 max-w-xs text-ink-muted">Your exam history will appear here once you add your first exam.</p>
             <Button className="mt-5" onClick={() => setFormOpen(true)}>
               <Plus className="h-4 w-4" /> Add your first exam
@@ -159,14 +159,14 @@ export function Exams() {
             const completed = exam.status === 'completed';
             return (
               <Rise as="li" key={exam.id}>
-                <Link to={`/exams/${exam.id}`} className="state-layer flex items-center gap-3 px-4 py-4">
+                <Link to={`/exams/${exam.id}`} className=" flex items-center gap-3 px-4 py-4">
                   <div className="w-11 shrink-0 text-center">
-                    <p className="font-serif text-headline-sm leading-none text-ink">{date.getDate()}</p>
+                    <p className="font-serif text-[1.5rem] leading-none text-ink">{date.getDate()}</p>
                     <p className="mt-1 text-xs text-ink-muted">{date.toLocaleDateString(undefined, { month: 'short' })}</p>
                   </div>
 
                   <div className="min-w-0 flex-1 border-l-2 border-l-danger/50 pl-3">
-                    <p className="line-clamp-2 text-title-md text-ink">{exam.name}</p>
+                    <p className="line-clamp-2 text-base font-semibold leading-snug text-ink">{exam.name}</p>
                     <p className="mt-1 flex items-center gap-1.5 text-xs capitalize text-ink-muted">
                       <span className={clsx('h-2 w-2 rounded-full', TYPE_DOT[exam.type])} />
                       {exam.type}
@@ -187,7 +187,7 @@ export function Exams() {
 
                   {completed && (
                     <div className="shrink-0 text-right">
-                      <p className="font-serif text-headline-sm text-danger">
+                      <p className="font-serif text-[1.5rem] leading-[1.25] text-danger">
                         {score.percentage !== null ? `${Math.round(score.percentage)}%` : '—'}
                       </p>
                       <p className="text-xs tabular-nums text-ink-muted">

@@ -3,7 +3,7 @@ import { ScoreMountain } from '@/components/features/auth/ScoreMountain';
 import { Link, Navigate, useSearchParams } from 'react-router-dom';
 import { Input } from '@/components/ui/Input';
 import { Button } from '@/components/ui/Button';
-import { TallyMark } from '@/components/ui/TallyMark';
+import { BrandLogo } from '@/components/ui/BrandLogo';
 import { useAuthStore } from '@/store/authStore';
 
 export function Login() {
@@ -46,12 +46,9 @@ export function Login() {
 
   return (
     <div className="min-h-dvh overflow-x-clip bg-surface deskphone:min-h-0 deskphone:[zoom:2.4] wide:grid wide:grid-cols-[1.15fr_1fr]">
-      <header className="flex flex-col overflow-hidden bg-[#141B45] wide:min-h-dvh">
+      <header className="flex flex-col overflow-hidden bg-black wide:min-h-dvh">
         <div className="px-6 pt-[calc(env(safe-area-inset-top,0px)+1.5rem)] wide:px-[10%] wide:pt-12">
-          <div className="flex items-center gap-3">
-            <TallyMark size={44} animate />
-            <span className="font-serif text-2xl text-white">Tally</span>
-          </div>
+          <BrandLogo height={64} tone="dark" className="-ml-2" />
           <h1 className="mt-5 font-serif text-[2rem] leading-tight text-white min-[380px]:text-[2.25rem] wide:mt-16 wide:text-[clamp(2.5rem,4.5vw,4.5rem)]">
             {isSignIn ? 'Welcome back.' : 'Start climbing.'}
           </h1>
@@ -64,7 +61,7 @@ export function Login() {
 
       <main className="relative -mt-6 rounded-t-[2rem] bg-surface px-6 pb-8 pt-6 wide:mt-0 wide:flex wide:flex-col wide:justify-center wide:rounded-none wide:px-10">
         <div className="mx-auto w-full max-w-sm">
-          <div role="group" aria-label="Account" className="relative grid grid-cols-2 rounded-full bg-surface-container-highest p-1">
+          <div role="group" aria-label="Account" className="relative grid grid-cols-2 rounded-full bg-surface-deep p-1">
             <span
               aria-hidden
               className={`absolute inset-y-1 left-1 w-[calc(50%-0.25rem)] rounded-full bg-accent transition-transform duration-300 ease-out motion-reduce:transition-none ${isSignIn ? '' : 'translate-x-full'}`}

@@ -16,8 +16,8 @@ export function ScoreMountain({ className }: { className?: string }) {
   return (
     <svg viewBox="0 0 400 200" preserveAspectRatio="xMidYMax slice" aria-hidden focusable="false" className={className}>
       <circle cx="298" cy="46" r="38" fill="#FE5018" opacity="0.14" />
-      <path d="M-4 150 L70 84 L122 122 L214 62 L274 112 L342 76 L404 126 V204 H-4Z" fill="#26337A" />
-      <path d={`${RIDGE} V204 H-4Z`} fill="#34479F" />
+      <path d="M-4 150 L70 84 L122 122 L214 62 L274 112 L342 76 L404 126 V204 H-4Z" fill="#1F1F1F" />
+      <path d={`${RIDGE} V204 H-4Z`} fill="#2E2E2E" />
       <path d="M298 46 L272 68 L287 65 L297 76 L308 64 L322 72Z" fill="#FFFFFF" />
       <motion.path
         d={CLIMB}
@@ -37,7 +37,7 @@ export function ScoreMountain({ className }: { className?: string }) {
         <path d="M298 46 V14" stroke="#FFFFFF" strokeWidth="3" strokeLinecap="round" />
         <path d="M299 15 L324 22 L299 31Z" fill="#FE5018" />
       </motion.g>
-      <path d="M-4 188 L90 166 L180 190 L286 160 L404 184 V204 H-4Z" fill="#1B2559" />
+      <path d="M-4 188 L90 166 L180 190 L286 160 L404 184 V204 H-4Z" fill="#141414" />
     </svg>
   );
 }

@@ -1,3 +1,4 @@
+import { LOGO_ASPECT, type BrandLogos } from './brandLogo';
 import { daysBetween, parseISODate, todayISO } from '@/lib/dates';
 import { formatTime12 } from '@/lib/deadlineFormat';
 
@@ -23,28 +24,28 @@ interface Palette {
 // Literal colours: canvas drawing happens outside the CSS cascade.
 const PALETTES: Record<DeadlineCardTheme, Palette> = {
   paper: {
-    bg: '#F6F1E8',
-    ink: '#1C1814',
-    muted: '#686056',
-    faint: '#92897D',
-    border: '#DDD5C7',
-    accent: '#D94F2D',
-    done: '#2F7D5B',
-    danger: '#A82038',
-    saffron: '#C98B12',
-    track: '#E6DFD0'
+    bg: '#FFFFFF',
+    ink: '#0A0A0A',
+    muted: '#52524F',
+    faint: '#7C7C78',
+    border: '#DEDED9',
+    accent: '#FF5019',
+    done: '#1C7A54',
+    danger: '#BE1E34',
+    saffron: '#BE800A',
+    track: '#E6E6E2'
   },
   ink: {
-    bg: '#0E0C0A',
-    ink: '#F5EEE3',
-    muted: '#B3A99A',
-    faint: '#7A7165',
-    border: '#2A2622',
-    accent: '#FF7A54',
-    done: '#5FC092',
+    bg: '#000000',
+    ink: '#FAFAF8',
+    muted: '#AAAAA6',
+    faint: '#767672',
+    border: '#2C2C2A',
+    accent: '#FF5019',
+    done: '#54CA8E',
     danger: '#FF6B7D',
-    saffron: '#F2B84B',
-    track: '#2A2622'
+    saffron: '#F5BE48',
+    track: '#2C2C2A'
   }
 };
 
@@ -197,7 +198,7 @@ export function drawDeadlineCard(
   ctx: CanvasRenderingContext2D,
   data: DeadlineCardData,
   theme: DeadlineCardTheme,
-  logo: HTMLImageElement | null | undefined,
+  logos: BrandLogos | null | undefined,
   rawProgress: number
 ): void {
   const P = PALETTES[theme];
@@ -220,17 +221,14 @@ export function drawDeadlineCard(
   // ---- header: logo, wordmark, due date ----
   ctx.save();
   ctx.globalAlpha = ease(clamp01(p / 0.15));
+  // white card: the light logo; black card: the dark logo
+  const logo = theme === 'ink' ? logos?.dark : logos?.light;
   if (logo) {
     ctx.imageSmoothingEnabled = true;
     ctx.imageSmoothingQuality = 'high';
-    ctx.drawImage(logo, PAD, PAD, 56, 56);
+    ctx.drawImage(logo, PAD - 8, PAD + 28 - 48, 96 * LOGO_ASPECT, 96);
   }
   const midY = PAD + 28;
-  const wordX = PAD + 56 + 18;
-  const wordFont = `400 46px ${FONT_SERIF}`;
-  put(ctx, 'Tally', wordX, midY, wordFont, P.ink, 'left', 'middle');
-  const wordW = measure(ctx, 'Tally', wordFont);
-  put(ctx, '.', wordX + wordW, midY, wordFont, P.accent, 'left', 'middle');
   const dueText = parseISODate(data.dueISO)
     .toLocaleDateString('en-US', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' })
     .toUpperCase();

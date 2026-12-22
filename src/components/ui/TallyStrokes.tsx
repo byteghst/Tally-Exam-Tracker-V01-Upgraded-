@@ -4,7 +4,7 @@
  */
 const MAX_DRAWN = 30;
 
-// Same geometry as the app logo (TallyMark): square-ended bars, one flat orange slash.
+// Same geometry as the Tally logo: square-ended bars, one flat orange slash.
 const BARS = [[376, 92], [515, 89], [651, 88], [787, 91]] as const;
 
 function Bundle({ count }: { count: number }) {

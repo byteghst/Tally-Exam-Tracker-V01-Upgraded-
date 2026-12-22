@@ -4,7 +4,7 @@ import { AnimatePresence, motion, useIsPresent } from 'framer-motion';
 import { MoreHorizontal } from 'lucide-react';
 import { clsx } from 'clsx';
 import { NAV_ITEMS } from './navConfig';
-import { EASE_OUT, EASE_SPATIAL } from '@/lib/motion';
+import { EASE_OUT } from '@/lib/motion';
 
 /** Dims the page behind the open More bar. Ignores touches the moment it starts fading out. */
 function Scrim({ onClick }: { onClick: () => void }) {
@@ -47,7 +47,7 @@ export function BottomNav() {
 
       <nav
         className={clsx(
-          'fixed inset-x-0 bottom-0 z-40 w-full max-w-full overflow-visible border-t border-t-outline-variant bg-surface-container-lowest pb-safe-bottom md:hidden',
+          'fixed inset-x-0 bottom-0 z-40 w-full max-w-full overflow-visible border-t border-t-border bg-surface-raised pb-safe-bottom md:hidden',
         )}
         aria-label="Primary"
       >
@@ -59,8 +59,8 @@ export function BottomNav() {
               initial={{ height: 0 }}
               animate={{ height: 'auto' }}
               exit={{ height: 0 }}
-              transition={{ duration: 0.5, ease: EASE_SPATIAL }}
-              className="absolute inset-x-0 bottom-full overflow-hidden rounded-t-card border-t border-t-outline-variant bg-surface-container-lowest"
+              transition={{ duration: 0.5, ease: EASE_OUT }}
+              className="absolute inset-x-0 bottom-full overflow-hidden rounded-t-card border-t border-t-border bg-surface-raised"
             >
               <ul className="space-y-0.5 px-2 pb-1 pt-3">
                 {secondary.map((item, i) => (
@@ -76,8 +76,8 @@ export function BottomNav() {
                       onClick={() => setMoreOpen(false)}
                       className={({ isActive }) =>
                         clsx(
-                          'state-layer flex items-center gap-4 rounded-full px-5 py-3.5 text-title-md',
-                          isActive ? 'bg-secondary-container text-secondary-on-container' : 'text-ink'
+                          ' flex items-center gap-4 rounded-full px-5 py-3.5 text-base font-semibold leading-snug',
+                          isActive ? 'bg-accent-soft text-accent' : 'text-ink'
                         )
                       }
                     >
@@ -95,7 +95,7 @@ export function BottomNav() {
           <span
             aria-hidden
             data-pill
-            className="pointer-events-none absolute left-0 top-2.5 flex justify-center transition-[transform,opacity] duration-200 ease-emphasized"
+            className="pointer-events-none absolute left-0 top-2.5 flex justify-center transition-[transform,opacity] duration-200 ease-out"
             style={{
               width: `${100 / (primary.length + 1)}%`,
               transform: `translateX(${Math.max(activeSlot, 0) * 100}%)`,
@@ -111,7 +111,7 @@ export function BottomNav() {
               onClick={() => setMoreOpen(false)}
               className={({ isActive }) =>
                 clsx(
-                  'relative flex min-w-0 flex-1 flex-col items-center gap-1 px-0.5 pb-2 pt-3 text-label-md transition-colors duration-300',
+                  'relative flex min-w-0 flex-1 flex-col items-center gap-1 px-0.5 pb-2 pt-3 text-xs font-semibold transition-colors duration-300',
                   isActive ? 'text-ink' : 'text-ink-muted active:text-ink'
                 )
               }
@@ -123,7 +123,7 @@ export function BottomNav() {
                     strokeWidth={isActive ? 2.3 : 1.8}
                     fill={isActive ? 'currentColor' : 'none'}
                     fillOpacity={isActive ? 0.2 : 0}
-                    className={clsx('relative mt-[5px] shrink-0 transition-colors', isActive && 'text-accent-on-soft')}
+                    className={clsx('relative mt-[5px] shrink-0 transition-colors', isActive && 'text-ink')}
                   />
                   <span className={clsx('relative mt-1 block max-w-full whitespace-nowrap', isActive && 'font-bold')}>{item.label}</span>
                 </>
@@ -137,14 +137,14 @@ export function BottomNav() {
             aria-controls="more-bar"
             aria-label="More"
             className={clsx(
-              'relative flex min-w-0 flex-1 flex-col items-center gap-1 px-0.5 pb-2 pt-3 text-label-md transition-colors duration-300',
+              'relative flex min-w-0 flex-1 flex-col items-center gap-1 px-0.5 pb-2 pt-3 text-xs font-semibold transition-colors duration-300',
               moreOpen ? 'text-ink' : 'text-ink-muted active:text-ink'
             )}
           >
             <MoreHorizontal
               size={22}
               strokeWidth={moreOpen ? 2.4 : 1.9}
-              className={clsx('relative mt-[5px] shrink-0', moreOpen && 'text-secondary-on-container')}
+              className={clsx('relative mt-[5px] shrink-0', moreOpen && 'text-accent')}
             />
             <span className={clsx('relative mt-1 block max-w-full whitespace-nowrap', moreOpen && 'font-bold')}>More</span>
           </button>

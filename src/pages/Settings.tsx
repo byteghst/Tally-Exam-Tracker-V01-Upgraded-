@@ -11,7 +11,6 @@ import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
 import { ToggleRow } from '@/components/ui/Switch';
 import { Rise, Section, Stagger } from '@/components/motion/Reveal';
 import { UpdateCard } from '@/components/features/update/UpdateCard';
-import { AppearancePanel } from '@/components/features/settings/AppearancePanel';
 import { useSettingsStore } from '@/store/settingsStore';
 import { useAuthStore } from '@/store/authStore';
 import { useUIStore } from '@/store/uiStore';
@@ -33,8 +32,9 @@ import {
   sendTestWebNotification,
   isWebNotificationSupported
 } from '@/lib/notifications/webChecker';
-import type { DensityLevel, ExamType } from '@/types';
+import type { DensityLevel, ExamType, ThemeMode } from '@/types';
 
+const THEME_OPTIONS: ThemeMode[] = ['light', 'dark', 'system'];
 const DENSITY_OPTIONS: DensityLevel[] = ['comfortable', 'compact'];
 
 type PermissionState = 'unknown' | 'granted' | 'denied' | 'unsupported';
@@ -76,8 +76,8 @@ function Choice<T extends string>({
           onClick={() => onChange(option)}
           aria-pressed={value === option}
           className={clsx(
-            'state-layer rounded-xl px-4 py-2.5 text-label-lg capitalize transition-colors duration-300',
-            value === option ? 'bg-secondary-container text-secondary-on-container' : 'bg-surface-container-highest text-ink-muted hover:text-ink'
+            'rounded-xl px-4 py-2.5 text-sm font-semibold capitalize transition-colors duration-300',
+            value === option ? 'bg-accent-soft text-accent' : 'bg-surface-deep text-ink-muted hover:text-ink'
           )}
         >
           {option}
@@ -203,7 +203,7 @@ export function Settings() {
       <PageHeader title="Settings" note="make it yours" />
 
       <Section label="Account" card>
-        <p className="font-serif text-headline-sm italic text-ink">{user?.email}</p>
+        <p className="font-serif text-[1.5rem] leading-[1.25] italic text-ink">{user?.email}</p>
         <p className="mt-2 text-sm text-ink-muted">
           Your exams and configs sync to every device you sign in on.
         </p>
@@ -236,7 +236,7 @@ export function Settings() {
       </Section>
 
       <Section label="Appearance" card>
-        <AppearancePanel />
+        <Choice options={THEME_OPTIONS} value={settings.theme} onChange={(theme) => updateSettings({ theme })} />
       </Section>
 
       <Section label="Dashboard" card>
@@ -278,7 +278,7 @@ export function Settings() {
             )}
 
             {isNative && permission === 'granted' && native?.exactAlarms === 'denied' && (
-              <div className="mt-4 rounded-control bg-saffron-container p-3 text-saffron-on-container">
+              <div className="mt-4 rounded-control bg-saffron/15 p-3 text-saffron">
                 <p className="flex items-center gap-1.5 text-sm font-semibold">
                   <AlertTriangle size={14} /> Exact timing is off
                 </p>
