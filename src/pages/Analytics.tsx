@@ -49,8 +49,8 @@ export function Analytics() {
 
   if (completedExams.length === 0) {
     return (
-      <Stagger className="space-y-8 py-8">
-        <PageHeader title="Analytics" note="how your marks are moving" />
+      <Stagger className="space-y-5 py-5">
+        <PageHeader title="Analytics" />
         {examsFirstLoad ? (
           <PageLoader label="Loading analytics" />
         ) : (
@@ -67,8 +67,8 @@ export function Analytics() {
   }
 
   return (
-    <Stagger className="space-y-8 py-8">
-      <PageHeader title="Analytics" note="how your marks are moving" />
+    <Stagger className="space-y-5 py-5">
+      <PageHeader title="Analytics" />
 
       <Rise>
         <GlassCard className="flex items-center gap-4 p-4">

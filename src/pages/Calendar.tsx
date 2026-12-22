@@ -60,10 +60,9 @@ export function Calendar() {
   const dayExams = exams.filter((e) => e.date === selectedDate);
 
   return (
-    <Stagger className="space-y-8 py-8">
+    <Stagger className="space-y-5 py-5">
       <PageHeader
         title="Calendar"
-        note="tap a day to see its exams"
         action={
           <Button size="sm" variant="secondary" onClick={goToToday}>
             Today

@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react';
 import { ExamForm } from '@/components/features/exams/ExamForm';
 import { DashboardGreeting } from '@/components/features/dashboard/DashboardGreeting';
-import { DailyQuote } from '@/components/features/dashboard/DailyQuote';
 import { DashboardOverview } from '@/components/features/dashboard/DashboardOverview';
 import { ExamCountdownHero } from '@/components/widgets/ExamCountdownHero';
 import { PrayerFab } from '@/components/widgets/PrayerFab';
@@ -33,11 +32,8 @@ export function Dashboard() {
 
   return (
     // Everything below reveals one block after another (see components/motion).
-    <Stagger className={compact ? 'space-y-6 py-4' : 'space-y-8 py-8'}>
-      <DashboardGreeting userName={settings.userName} exams={exams} />
-
-      {/* The quote of the day sits right under the greeting, the first thing you read. */}
-      <DailyQuote />
+    <Stagger className={compact ? 'space-y-4 py-3' : 'space-y-5 py-5'}>
+      <DashboardGreeting userName={settings.userName} />
 
       {/* While the very first read is still running, the loader stands in so the
           "add an exam" prompt doesn't flash before the exams arrive. */}
