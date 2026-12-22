@@ -29,7 +29,7 @@
 
 Tally is an exam tracker that synchronises across the web and Android clients.
 
-All data is entered manually. Nothing is auto-graded, ranked or inferred. Derived views (score trends, comparisons, score extremes) are deterministic functions of the recorded data, with no AI involved.
+All data is entered manually. Nothing is auto-graded, ranked or inferred. Derived views (score trends, comparisons, score extremes) are deterministic functions of the recorded data.
 
 ---
 

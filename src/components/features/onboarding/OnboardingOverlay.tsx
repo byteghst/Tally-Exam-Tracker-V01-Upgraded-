@@ -59,9 +59,7 @@ export function OnboardingOverlay() {
           Every exam, <span className="marker">counted.</span>
         </h1>
         <p className="mt-4 max-w-xl text-[15px] leading-relaxed text-ink-muted sm:text-lg sm:leading-relaxed">
-          Welcome to Tally, one clear place for your exams, scores and deadlines.{' '}
-          <strong className="font-semibold text-ink">You record every result yourself</strong>, so your progress is
-          built on your own numbers, never on AI guesses.
+          Your exams, scores and deadlines, all in one place.
         </p>
 
         <ul className="mt-6 grid gap-2.5 sm:grid-cols-2 sm:gap-3">

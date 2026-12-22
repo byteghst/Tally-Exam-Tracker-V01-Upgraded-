@@ -57,7 +57,7 @@ export function Landing() {
             Every exam, <span className="marker">counted.</span>
           </h1>
           <p className="mt-5 max-w-xl text-lg text-ink-muted">
-            Tally keeps your exams, scores and deadlines in one place, on the web and on Android. You enter the data yourself; nothing is guessed by AI.
+            Tally keeps your exams, scores and deadlines in one place, on the web and on Android. You enter the data yourself.
           </p>
           <div className="mt-8 flex flex-wrap gap-3">
             <Link to={signedIn ? '/dashboard' : '/login?mode=signup'} className={`${cta} ${buttonVariantClasses.primary}`}>
