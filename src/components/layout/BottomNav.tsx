@@ -91,7 +91,8 @@ export function BottomNav() {
           )}
         </AnimatePresence>
 
-        <div className="relative mx-auto flex w-full max-w-md items-stretch">
+        <div className="mx-auto w-full max-w-md px-3">
+        <div className="relative flex w-full items-stretch">
           <span
             aria-hidden
             data-pill
@@ -111,7 +112,7 @@ export function BottomNav() {
               onClick={() => setMoreOpen(false)}
               className={({ isActive }) =>
                 clsx(
-                  'relative flex min-w-0 flex-1 flex-col items-center gap-1 px-0.5 pb-2 pt-3 text-xs font-semibold transition-colors duration-300',
+                  'relative flex min-w-0 flex-1 flex-col items-center gap-1 pb-2 pt-3 text-center text-xs font-semibold transition-colors duration-300',
                   isActive ? 'text-ink' : 'text-ink-muted active:text-ink'
                 )
               }
@@ -137,7 +138,7 @@ export function BottomNav() {
             aria-controls="more-bar"
             aria-label="More"
             className={clsx(
-              'relative flex min-w-0 flex-1 flex-col items-center gap-1 px-0.5 pb-2 pt-3 text-xs font-semibold transition-colors duration-300',
+              'relative flex min-w-0 flex-1 flex-col items-center gap-1 pb-2 pt-3 text-center text-xs font-semibold transition-colors duration-300',
               moreOpen ? 'text-ink' : 'text-ink-muted active:text-ink'
             )}
           >
@@ -148,6 +149,7 @@ export function BottomNav() {
             />
             <span className={clsx('relative mt-1 block max-w-full whitespace-nowrap', moreOpen && 'font-bold')}>More</span>
           </button>
+        </div>
         </div>
       </nav>
     </>

@@ -18,7 +18,7 @@ import { useExamConfigStore } from '@/store/examConfigStore';
 import { useSettingsStore } from '@/store/settingsStore';
 import { useDeadlineStore } from '@/store/deadlineStore';
 import { useNotificationSync } from '@/hooks/useNotificationSync';
-import { useQuoteStore } from '@/store/quoteStore';
+import { useDailyQuote } from '@/hooks/useDailyQuote';
 import { useReconnectSync } from '@/hooks/useReconnectSync';
 import { loadOutboxCount } from '@/lib/outbox';
 
@@ -32,16 +32,8 @@ export function AppShell() {
   const deadlineStore = useDeadlineStore();
 
   useNotificationSync();
-  // Daily quote: shows today's quote by itself, once a day, on open or when the app comes back to the front.
-  useEffect(() => {
-    if (!user) return;
-    const check = () => {
-      if (document.visibilityState === 'visible') void useQuoteStore.getState().checkForNew();
-    };
-    check();
-    document.addEventListener('visibilitychange', check);
-    return () => document.removeEventListener('visibilitychange', check);
-  }, [user?.id]);
+  // Daily quote: pops up once a day.
+  useDailyQuote();
   // Send offline changes and re-read everything from the account when the connection comes back.
   useReconnectSync(Boolean(user));
 
