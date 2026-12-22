@@ -1,7 +1,6 @@
 import { PageHeader } from '@/components/ui/PageHeader';
 import { useCallback, useEffect, useState } from 'react';
-import { Bell, BellOff, LogOut, AlertTriangle, Quote, PenLine } from 'lucide-react';
-import { useNavigate } from 'react-router-dom';
+import { Bell, BellOff, LogOut, AlertTriangle, Quote } from 'lucide-react';
 import { Capacitor } from '@capacitor/core';
 import { clsx } from 'clsx';
 import { Button } from '@/components/ui/Button';
@@ -16,8 +15,6 @@ import { useAuthStore } from '@/store/authStore';
 import { useUIStore } from '@/store/uiStore';
 import { useQuoteStore } from '@/store/quoteStore';
 import { usePrayerStore } from '@/store/prayerStore';
-import { checkIsAdmin } from '@/lib/quotes/api';
-import { disableQuotePush, enableQuotePush, isQuotePushEnabled, pushSupported } from '@/lib/push';
 import {
   RESYNC_EVENT,
   requestNativeNotificationPermission,
@@ -97,39 +94,9 @@ export function Settings() {
   const [permission, setPermission] = useState<PermissionState>('unknown');
   const [native, setNative] = useState<NativeReminderStatus | null>(null);
   const isNative = Capacitor.isNativePlatform();
-  const navigate = useNavigate();
   const prayerEnabled = usePrayerStore((s) => s.enabled);
   const setPrayerEnabled = usePrayerStore((s) => s.setEnabled);
-  const openQuote = useQuoteStore((s) => s.openLatest);
-  const [quotePush, setQuotePush] = useState(isQuotePushEnabled);
-  const [isAdmin, setIsAdmin] = useState(false);
-  const canPush = pushSupported();
-
-  useEffect(() => {
-    let cancelled = false;
-    void checkIsAdmin().then((ok) => {
-      if (!cancelled) setIsAdmin(ok);
-    });
-    return () => {
-      cancelled = true;
-    };
-  }, []);
-
-  async function handleQuotePushChange(on: boolean) {
-    if (!on) {
-      setQuotePush(false);
-      await disableQuotePush();
-      return;
-    }
-    const result = await enableQuotePush();
-    if (result === 'registered') {
-      setQuotePush(true);
-    } else if (result === 'denied') {
-      pushToast('Allow notifications for Tally in your phone settings first.', undefined, 'error');
-    } else {
-      pushToast("Couldn't turn on the quote notification. Try again in a moment.", undefined, 'error');
-    }
-  }
+  const openQuote = useQuoteStore((s) => s.openToday);
 
   useEffect(() => {
     if (isNative) {
@@ -202,8 +169,8 @@ export function Settings() {
   const prefs = settings.notificationPrefs;
 
   return (
-    <Stagger className="space-y-8 py-8">
-      <PageHeader title="Settings" note="make it yours" />
+    <Stagger className="space-y-5 py-5">
+      <PageHeader title="Settings" />
 
       <Section label="Account" card>
         <p className="font-serif text-[1.5rem] leading-[1.25] italic text-ink">{user?.email}</p>
@@ -349,33 +316,9 @@ export function Settings() {
       </Section>
 
       <Section label="Daily quote" card>
-        <p className="text-sm text-ink-muted">
-          One motivational quote each morning, with a photo card you can download for 24 hours.
-        </p>
-        {canPush ? (
-          <div className="mt-4">
-            <ToggleRow
-              label="Daily quote notification"
-              hint="Around 9:30 AM"
-              checked={quotePush}
-              onChange={(on) => void handleQuotePushChange(on)}
-            />
-          </div>
-        ) : (
-          <p className="mt-3 text-xs text-ink-faint">
-            Quote notifications are available in the Android app. Here, today's quote opens when you open Tally.
-          </p>
-        )}
-        <div className="mt-4 flex flex-wrap gap-2">
-          <Button size="sm" variant="secondary" onClick={() => void openQuote()}>
-            <Quote className="h-4 w-4" /> Today's quote
-          </Button>
-          {isAdmin && (
-            <Button size="sm" variant="secondary" onClick={() => navigate('/studio/quotes')}>
-              <PenLine className="h-4 w-4" /> Quote studio
-            </Button>
-          )}
-        </div>
+        <Button size="sm" variant="secondary" onClick={() => void openQuote()}>
+          <Quote className="h-4 w-4" /> Today's quote
+        </Button>
       </Section>
 
       <UpdateCard />
