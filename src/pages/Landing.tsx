@@ -2,7 +2,7 @@ import { BarChart3, CalendarDays, ClipboardList, Clock, Github, Instagram, Mail,
 import { Link } from 'react-router-dom';
 import { buttonVariantClasses } from '@/components/ui/Button';
 import { BrandLogo } from '@/components/ui/BrandLogo';
-import { TallyStrokes } from '@/components/ui/TallyStrokes';
+import { OmrHero } from '@/components/features/landing/OmrHero';
 import { collaborators, developer } from '@/lib/siteInfo';
 import { useAuthStore } from '@/store/authStore';
 
@@ -32,7 +32,7 @@ export function Landing() {
 
   return (
     <div className="min-h-dvh bg-surface text-ink">
-      <header className="mx-auto flex max-w-5xl items-center justify-between gap-3 px-5 pb-3 pt-safe-top">
+      <header className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-5 pb-3 pt-safe-top">
         <Link to="/welcome" className="flex items-center gap-2.5">
           <BrandLogo height={52} />
         </Link>
@@ -50,21 +50,23 @@ export function Landing() {
         </nav>
       </header>
 
-      <main className="mx-auto max-w-5xl px-5">
-        <section className="flex flex-col items-center py-14 text-center md:py-24">
-          <TallyStrokes value={23} />
-          <h1 className="mt-8 max-w-3xl font-serif text-[2.75rem] font-semibold leading-[1.05] tracking-tight md:text-[4.5rem]">
+      <main className="mx-auto max-w-6xl px-5">
+        <section className="grid items-center gap-10 py-8 text-center md:py-16 lg:grid-cols-[1.15fr_1fr] lg:gap-14 lg:py-20 lg:text-left">
+          <div className="flex flex-col items-center lg:items-start">
+          <h1 className="max-w-3xl font-serif text-[2.75rem] font-semibold leading-[1.05] tracking-tight md:text-[4.5rem]">
             Every exam, <span className="marker">counted.</span>
           </h1>
           <p className="mt-5 max-w-md text-lg text-ink-muted">
             Your exams, scores and deadlines in one place, on the web and Android.
           </p>
-          <div className="mt-8 flex w-full max-w-xs flex-col gap-3 sm:max-w-none sm:flex-row sm:justify-center">
+          <div className="mt-8 flex w-full max-w-xs flex-col gap-3 sm:max-w-none sm:flex-row sm:justify-center lg:justify-start">
             <Link to={signedIn ? '/dashboard' : '/login?mode=signup'} className={`${cta} ${buttonVariantClasses.primary}`}>
               {signedIn ? 'Open app' : 'Get started'}
             </Link>
             <a href={APK_URL} className={`${cta} ${buttonVariantClasses.outlined}`}>Download for Android</a>
           </div>
+          </div>
+          <OmrHero />
         </section>
 
         <section aria-labelledby="features">
