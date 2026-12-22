@@ -3,7 +3,6 @@ import type { Session, User } from '@supabase/supabase-js';
 import { clearStoredSession, readStoredSession, supabase } from '@/lib/supabase/client';
 import { clearSnapshots } from '@/lib/offlineCache';
 import { flushOutbox } from '@/lib/outbox';
-import { unregisterPush } from '@/lib/push';
 
 interface AuthStore {
   session: Session | null;
@@ -115,12 +114,6 @@ export const useAuthStore = create<AuthStore>((set, get) => ({
       } catch {
         /* signing out matters more than a late sync */
       }
-    }
-    // Stop the daily quote notification on this device while the session still exists.
-    try {
-      await Promise.race([unregisterPush(), new Promise<void>((resolve) => setTimeout(resolve, 3000))]);
-    } catch {
-      /* signing out matters more */
     }
     try {
       await Promise.race([supabase.auth.signOut(), new Promise<void>((resolve) => setTimeout(resolve, 4000))]);
