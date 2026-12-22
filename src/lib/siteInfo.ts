@@ -5,9 +5,9 @@
 export const developer = {
   name: 'Rafsanul Islam Rafin',
   role: 'Developer of Tally',
-  bio: 'Four straight lines and one slash: that is how you count to five, and how I ended up building an exam tracker. I am the ghost behind the bytes. If you are reading this instead of studying, the countdown has noticed.',
+  bio: 'I build simple, focused tools. Tally keeps your exams, scores and deadlines clear, so you can give your time to studying.',
   /** A file in public/, e.g. 'developer.jpg'. */
-  photo: '',
+  photo: 'developer.jpg',
   email: 'rafsan.rafin2009@gmail.com',
   /** Full profile links, e.g. 'https://t.me/username'. */
   telegram: 'https://t.me/byteghst',

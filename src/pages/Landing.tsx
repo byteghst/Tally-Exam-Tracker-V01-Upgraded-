@@ -7,12 +7,12 @@ import { collaborators, developer } from '@/lib/siteInfo';
 import { useAuthStore } from '@/store/authStore';
 
 const FEATURES = [
-  { icon: ClipboardList, title: 'Exam ledger', text: 'Record daily, weekly and monthly exams, with negative marking handled by your own scoring templates.' },
-  { icon: Clock, title: 'Live countdowns', text: 'See exactly how long is left before the next exam or deadline.' },
-  { icon: BarChart3, title: 'Score trends', text: 'Compare results over time and download a monthly report.' },
-  { icon: CalendarDays, title: 'Calendar', text: 'Every exam on a month grid, with a clear agenda for each day.' },
-  { icon: MoonStar, title: 'Prayer times', text: 'Daily prayer windows by Bangladeshi district, with a tracker and reminders.' },
-  { icon: WifiOff, title: 'Works offline', text: 'Keep going without a connection. Changes sync when you are back.' }
+  { icon: ClipboardList, title: 'Exam ledger', text: 'Daily, weekly and monthly exams with your own marking rules.' },
+  { icon: Clock, title: 'Live countdowns', text: 'Time left for every exam and deadline.' },
+  { icon: BarChart3, title: 'Score trends', text: 'Track progress and save monthly reports.' },
+  { icon: CalendarDays, title: 'Calendar', text: 'Your month and each day’s agenda.' },
+  { icon: MoonStar, title: 'Prayer times', text: 'District-wise times, tracker and reminders.' },
+  { icon: WifiOff, title: 'Works offline', text: 'Changes sync when you reconnect.' }
 ];
 
 const APK_URL = 'https://github.com/byteghst/Tally-Exam-Tracker-V01-Upgraded-/releases/latest/download/tally.apk';
@@ -38,7 +38,7 @@ export function Landing() {
         </Link>
         <nav className="flex items-center gap-1">
           <a href="#developer" className={`${nav} hidden sm:block`}>Developer</a>
-          <a href="#collaborations" className={`${nav} hidden sm:block`}>Collaborations</a>
+          {collaborators.length > 0 && <a href="#collaborations" className={`${nav} hidden sm:block`}>Collaborations</a>}
           {signedIn ? (
             <Link to="/dashboard" className={`${cta} ${buttonVariantClasses.primary}`}>Open app</Link>
           ) : (
@@ -51,56 +51,63 @@ export function Landing() {
       </header>
 
       <main className="mx-auto max-w-5xl px-5">
-        <section className="py-14 md:py-24">
-          <p className="eyebrow">A manual-first exam tracker</p>
-          <h1 className="mt-3 max-w-3xl font-serif text-[2.25rem] leading-[1.12] md:text-[3.5rem] leading-[1.05]">
+        <section className="flex flex-col items-center py-14 text-center md:py-24">
+          <TallyStrokes value={23} />
+          <h1 className="mt-8 max-w-3xl font-serif text-[2.75rem] font-semibold leading-[1.05] tracking-tight md:text-[4.5rem]">
             Every exam, <span className="marker">counted.</span>
           </h1>
-          <p className="mt-5 max-w-xl text-lg text-ink-muted">
-            Tally keeps your exams, scores and deadlines in one place, on the web and on Android. You enter the data yourself.
+          <p className="mt-5 max-w-md text-lg text-ink-muted">
+            Your exams, scores and deadlines in one place, on the web and Android.
           </p>
-          <div className="mt-8 flex flex-wrap gap-3">
+          <div className="mt-8 flex w-full max-w-xs flex-col gap-3 sm:max-w-none sm:flex-row sm:justify-center">
             <Link to={signedIn ? '/dashboard' : '/login?mode=signup'} className={`${cta} ${buttonVariantClasses.primary}`}>
               {signedIn ? 'Open app' : 'Get started'}
             </Link>
             <a href={APK_URL} className={`${cta} ${buttonVariantClasses.outlined}`}>Download for Android</a>
           </div>
-          <TallyStrokes value={23} className="mt-12" />
         </section>
 
         <section aria-labelledby="features">
           <h2 id="features" className="font-serif text-[1.75rem] leading-[1.2]">What Tally does</h2>
-          <ul className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <ul className="mt-6 grid grid-cols-2 gap-px overflow-hidden rounded-card border border-border bg-border lg:grid-cols-3">
             {FEATURES.map((f) => (
-              <li key={f.title} className="sheet-paper p-6">
-                <f.icon className="h-6 w-6 text-accent" aria-hidden />
-                <h3 className="mt-4 text-base font-semibold leading-snug">{f.title}</h3>
-                <p className="mt-2 text-sm text-ink-muted">{f.text}</p>
+              <li key={f.title} className="bg-surface-raised p-4 sm:p-6">
+                <f.icon className="h-5 w-5 text-accent" aria-hidden />
+                <h3 className="mt-3 text-base font-semibold leading-snug">{f.title}</h3>
+                <p className="mt-1 text-sm text-ink-muted">{f.text}</p>
               </li>
             ))}
           </ul>
         </section>
 
-        <section id="developer" className="scroll-mt-6 pt-20">
-          <h2 className="font-serif text-[1.75rem] leading-[1.2]">The developer</h2>
-          <div className="sheet-paper mt-6 flex flex-col items-center gap-6 p-8 text-center md:flex-row md:text-left">
-            {developer.photo ? (
-              <img src={`${import.meta.env.BASE_URL}${developer.photo}`} alt={developer.name} className="h-28 w-28 rounded-full object-cover ring-4 ring-accent-soft" />
-            ) : (
-              <span aria-hidden className="grid h-28 w-28 shrink-0 place-items-center rounded-full bg-accent-soft font-serif text-5xl text-ink">
-                {developer.name.charAt(0).toUpperCase()}
-              </span>
+        <section id="developer" aria-labelledby="developer-title" className="scroll-mt-6 py-20">
+          <h2 id="developer-title" className="font-serif text-[1.75rem] leading-[1.2]">The developer</h2>
+          <div className="sheet-paper mt-6 flex flex-col items-center gap-6 p-6 text-center md:flex-row md:gap-10 md:p-8 md:text-left">
+            {developer.photo && (
+              <img
+                src={`${import.meta.env.BASE_URL}${developer.photo}`}
+                alt={developer.name}
+                width={800}
+                height={800}
+                loading="lazy"
+                className="aspect-square h-auto w-full max-w-[16rem] shrink-0 rounded-card object-cover"
+              />
             )}
             <div>
-              <p className="font-serif text-[1.5rem] leading-[1.25]">{developer.name}</p>
-              <p className="text-sm text-ink-muted">{developer.role}</p>
-              {developer.bio && <p className="mt-3 max-w-lg">{developer.bio}</p>}
-              <ul className="mt-5 flex flex-wrap justify-center gap-2 md:justify-start">
+              <p className="font-serif text-[1.625rem] font-semibold leading-[1.2]">{developer.name}</p>
+              <p className="mt-1 text-sm font-semibold text-accent">{developer.role}</p>
+              {developer.bio && <p className="mx-auto mt-4 max-w-sm text-ink-muted md:mx-0">{developer.bio}</p>}
+              <ul className="mt-6 flex flex-wrap justify-center gap-2 md:justify-start">
                 {links.map((l) => (
                   <li key={l.label}>
-                    <a href={l.href} {...(l.label === 'Email' ? {} : { target: '_blank', rel: 'noopener noreferrer' })} className={`${cta} ${buttonVariantClasses.secondary}`}>
-                      <l.icon className="h-4 w-4" aria-hidden />
-                      {l.label}
+                    <a
+                      href={l.href}
+                      aria-label={l.label}
+                      title={l.label}
+                      {...(l.label === 'Email' ? {} : { target: '_blank', rel: 'noopener noreferrer' })}
+                      className={`grid h-11 w-11 place-items-center rounded-full ${buttonVariantClasses.secondary}`}
+                    >
+                      <l.icon className="h-5 w-5" aria-hidden />
                     </a>
                   </li>
                 ))}
@@ -109,11 +116,9 @@ export function Landing() {
           </div>
         </section>
 
-        <section id="collaborations" className="scroll-mt-6 py-20">
-          <h2 className="font-serif text-[1.75rem] leading-[1.2]">Collaborations</h2>
-          {collaborators.length === 0 ? (
-            <p className="mt-4 text-ink-muted">Collaborations will be listed here.</p>
-          ) : (
+        {collaborators.length > 0 && (
+          <section id="collaborations" className="scroll-mt-6 pb-20">
+            <h2 className="font-serif text-[1.75rem] leading-[1.2]">Collaborations</h2>
             <ul className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
               {collaborators.map((c) => (
                 <li key={c.name} className="sheet-paper p-6">
@@ -126,8 +131,8 @@ export function Landing() {
                 </li>
               ))}
             </ul>
-          )}
-        </section>
+          </section>
+        )}
       </main>
 
       <footer className="pb-safe-bottom text-center text-sm text-ink-muted">
