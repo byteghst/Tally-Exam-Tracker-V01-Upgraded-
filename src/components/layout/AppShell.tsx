@@ -11,6 +11,7 @@ import { SyncIndicator } from './SyncIndicator';
 import { UpdatePrompt } from '@/components/features/update/UpdatePrompt';
 import { QuotePopup } from '@/components/features/quotes/QuotePopup';
 import { JummaPopup } from '@/components/features/prayer/JummaPopup';
+import { BrandLogo } from '@/components/ui/BrandLogo';
 import { TallyLoader } from '@/components/ui/TallyLoader';
 import { useAuthStore } from '@/store/authStore';
 import { useExamStore } from '@/store/examStore';
@@ -65,8 +66,9 @@ export function AppShell() {
 
   if (initializing) {
     return (
-      <div className="flex min-h-dvh items-center justify-center bg-surface">
-        <TallyLoader size={120} />
+      <div className="flex min-h-dvh flex-col items-center justify-center gap-6 bg-surface">
+        <BrandLogo height={128} />
+        <TallyLoader size={56} />
       </div>
     );
   }
@@ -86,6 +88,10 @@ export function AppShell() {
         <Sidebar />
         <div className="min-w-0 flex-1">
           <main className="mx-auto max-w-6xl px-5 pb-32 pt-safe-top md:px-10 md:pb-10">
+            {/* Wide screens show the logo in the sidebar; phones get it on top of every page. */}
+            <div className="flex justify-center pt-3 md:hidden">
+              <BrandLogo height={60} />
+            </div>
             <OfflineBanner />
             <PageTransition>
               <Outlet />

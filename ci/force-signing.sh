@@ -51,19 +51,24 @@ echo "Stable signing config appended to android/app/build.gradle"
 # Android 12 and newer ignore the splash image and instead show the app's
 # small adaptive-icon layer enlarged about 2x, which is why the logo looked
 # small and blurry when opening the app. This points the system launch
-# screen at the full-size 1024px logo (resources/icon.png) on the same pure
-# black as the logo tile, so it is crisp and fills the screen properly.
-# No inset: the artwork is a square black tile on a black background, so the
-# tile's edges are invisible, and the mark is already sized (see
-# scripts/build-icons.mjs) to sit inside the circle Android 12 crops the
-# launch icon to.
+# screen at the full logo instead, with the light artwork in light mode and the
+# dark artwork in dark mode (see scripts/build-icons.mjs, which already sizes
+# it to sit inside the circle Android 12 crops the launch icon to).
 # ---------------------------------------------------------------------------
 RES=android/app/src/main/res
 
-if [ -f resources/icon.png ]; then
-  mkdir -p "$RES/drawable" "$RES/drawable-nodpi" "$RES/values-v31"
+if [ -f resources/splash-logo.png ] && [ -f resources/splash-logo-dark.png ]; then
+  mkdir -p "$RES/drawable" "$RES/drawable-nodpi" "$RES/drawable-night-nodpi" \
+    "$RES/values" "$RES/values-night" "$RES/values-v31"
 
-  cp resources/icon.png "$RES/drawable-nodpi/splash_logo_src.png"
+  cp resources/splash-logo.png "$RES/drawable-nodpi/splash_logo_src.png"
+  cp resources/splash-logo-dark.png "$RES/drawable-night-nodpi/splash_logo_src.png"
+
+  splash_color() {
+    printf '<?xml version="1.0" encoding="utf-8"?>\n<resources>\n    <color name="tally_splash_bg">%s</color>\n</resources>\n' "$1"
+  }
+  splash_color '#F5F5F3' > "$RES/values/tally_splash.xml"
+  splash_color '#000000' > "$RES/values-night/tally_splash.xml"
 
   cat > "$RES/drawable/splash_logo.xml" <<'XML'
 <?xml version="1.0" encoding="utf-8"?>
@@ -80,7 +85,7 @@ XML
 <resources>
     <style name="AppTheme.NoActionBarLaunch" parent="AppTheme.NoActionBar">
         <item name="android:background">@drawable/splash</item>
-        <item name="android:windowSplashScreenBackground">#000000</item>
+        <item name="android:windowSplashScreenBackground">@color/tally_splash_bg</item>
         <item name="android:windowSplashScreenAnimatedIcon">@drawable/splash_logo</item>
     </style>
 </resources>
@@ -88,7 +93,7 @@ XML
 
   echo "Android 12+ launch screen configured"
 else
-  echo "resources/icon.png not found - skipping Android 12+ launch screen patch"
+  echo "splash logos not found - skipping Android 12+ launch screen patch"
 fi
 
 # ---------------------------------------------------------------------------

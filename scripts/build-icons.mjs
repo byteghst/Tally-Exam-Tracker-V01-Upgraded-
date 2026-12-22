@@ -12,7 +12,7 @@
 // If the image library is unavailable for any reason this only warns and the
 // build carries on with whatever icons already exist, it never fails a build.
 
-import { mkdirSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname } from 'node:path';
 
 const BLACK = '#000000';
@@ -61,10 +61,32 @@ const JOBS = [
   // Android launcher (adaptive icon layers + legacy icon): enlarged from 0.9 / 0.91
   { file: 'resources/icon.png', size: 1024, background: BLACK, radius: 0, markScale: 1.05 },
   { file: 'resources/icon-foreground.png', size: 1024, background: null, radius: 0, markScale: 1.06 },
-  { file: 'resources/icon-background.png', size: 1024, background: BLACK, radius: 0, markScale: 0 },
-  // Android launch screen
-  { file: 'resources/splash.png', size: 2732, background: BLACK, radius: 0, markScale: 0.6 }
+  { file: 'resources/icon-background.png', size: 1024, background: BLACK, radius: 0, markScale: 0 }
 ];
+
+// Android launch screen: the full logo, one artwork per mode.
+// `splash-logo*` is for Android 12+, which crops to a circle two thirds of the
+// image wide, so the 2:1 logo is kept small enough to sit inside it.
+const SPLASH = [
+  { mode: 'light', suffix: '', background: '#F5F5F3' },
+  { mode: 'dark', suffix: '-dark', background: BLACK }
+];
+
+async function splashScreens(sharp) {
+  for (const { mode, suffix, background } of SPLASH) {
+    const art = readFileSync(`src/assets/brand/tally-${mode}.svg`);
+    const logo = (width) => sharp(art, { density: 600 }).resize({ width }).png().toBuffer();
+    const canvas = (size, bg) => sharp({ create: { width: size, height: size, channels: 4, background: bg } });
+    await canvas(2732, background)
+      .composite([{ input: await logo(1100), gravity: 'center' }])
+      .png()
+      .toFile(`resources/splash${suffix}.png`);
+    await canvas(1024, { r: 0, g: 0, b: 0, alpha: 0 })
+      .composite([{ input: await logo(600), gravity: 'center' }])
+      .png()
+      .toFile(`resources/splash-logo${suffix}.png`);
+  }
+}
 
 async function main() {
   let sharp;
@@ -81,7 +103,8 @@ async function main() {
     mkdirSync(dirname(job.file), { recursive: true });
     writeFileSync(job.file, png);
   }
-  console.log(`[icons] generated ${JOBS.length} images`);
+  await splashScreens(sharp);
+  console.log(`[icons] generated ${JOBS.length + SPLASH.length * 2} images`);
 }
 
 main().catch((err) => {
