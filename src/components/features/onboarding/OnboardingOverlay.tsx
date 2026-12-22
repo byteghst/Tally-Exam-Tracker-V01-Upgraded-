@@ -9,15 +9,23 @@ const HIGHLIGHTS = [
   {
     icon: SlidersHorizontal,
     title: 'Exam configs',
-    body: "Set up a course's MCQ + written scoring once — daily, weekly, monthly — and reuse it for every exam."
+    body: 'Set your MCQ and written scoring once, then reuse it for daily, weekly and monthly exams.'
   },
   {
     icon: FileSpreadsheet,
     title: 'Exams',
-    body: 'Add an exam, pick a config, and just type in the result — the math is done for you.'
+    body: 'Pick a config and type in your result. Tally does the maths for you.'
   },
-  { icon: CalendarDays, title: 'Calendar', body: 'See every exam on one shared calendar.' },
-  { icon: RefreshCw, title: 'Synced', body: 'Everything you enter here shows up instantly on your other signed-in devices too.' }
+  {
+    icon: CalendarDays,
+    title: 'Calendar and deadlines',
+    body: 'See every exam on one calendar and count down to what is due next.'
+  },
+  {
+    icon: RefreshCw,
+    title: 'Always in sync',
+    body: 'Your entries follow you to every device you are signed in on.'
+  }
 ];
 
 /** Lets the closing animation play before the "seen" flag is saved (which removes this popup). */
@@ -39,33 +47,42 @@ export function OnboardingOverlay() {
   }
 
   return (
-    <PopupFrame open={!closing} labelledBy="onboarding-title" className="max-w-md">
-      <div className="p-6">
+    <PopupFrame open={!closing} labelledBy="onboarding-title" className="max-w-md sm:max-w-2xl">
+      <div className="p-6 sm:p-9">
         <BrandLogo height={52} className="-ml-1" />
 
-        <p className="eyebrow mt-6">First time here</p>
-        <h1 id="onboarding-title" className="mt-2 font-serif text-[2.6rem] leading-[0.95] tracking-tight text-ink">
-          Welcome to Tally
+        <p className="eyebrow mt-6">A manual-first exam tracker</p>
+        <h1
+          id="onboarding-title"
+          className="mt-2 font-serif text-[2.4rem] leading-[1.05] tracking-tight text-ink sm:text-5xl"
+        >
+          Every exam, <span className="marker">counted.</span>
         </h1>
-        <p className="mt-3 text-sm text-ink-muted">
-          Your exams are entered manually and synced securely to your account.
+        <p className="mt-4 max-w-xl text-[15px] leading-relaxed text-ink-muted sm:text-lg sm:leading-relaxed">
+          Welcome to Tally, one clear place for your exams, scores and deadlines.{' '}
+          <strong className="font-semibold text-ink">You record every result yourself</strong>, so your progress is
+          built on your own numbers, never on AI guesses.
         </p>
 
-        <ul className="mt-5 space-y-2">
+        <ul className="mt-6 grid gap-2.5 sm:grid-cols-2 sm:gap-3">
           {HIGHLIGHTS.map((h) => (
-            <li key={h.title} className="flex items-start gap-3 rounded-control bg-ink/[0.04] px-3 py-3">
-              <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-accent-soft text-accent">
-                <h.icon size={18} />
+            <li
+              key={h.title}
+              className="flex items-start gap-3.5 rounded-control border border-border bg-ink/[0.03] p-3.5 sm:p-4"
+            >
+              {/* The tile is the reverse of the surface (black in light mode, white in dark), so the icon always stands out. */}
+              <span className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-ink text-[rgb(var(--accent))]">
+                <h.icon size={22} strokeWidth={2.25} aria-hidden />
               </span>
-              <div>
-                <p className="text-sm font-semibold text-ink">{h.title}</p>
-                <p className="text-sm text-ink-muted">{h.body}</p>
+              <div className="min-w-0">
+                <p className="text-sm font-semibold text-ink sm:text-[15px]">{h.title}</p>
+                <p className="mt-0.5 text-sm leading-relaxed text-ink-muted">{h.body}</p>
               </div>
             </li>
           ))}
         </ul>
 
-        <Button onClick={finish} size="lg" className="mt-6 w-full">
+        <Button onClick={finish} size="lg" className="mt-6 w-full sm:mx-auto sm:flex sm:max-w-xs">
           Get started
         </Button>
       </div>
