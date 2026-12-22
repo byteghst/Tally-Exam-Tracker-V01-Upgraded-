@@ -33,7 +33,7 @@ export function Dashboard() {
   return (
     // Everything below reveals one block after another (see components/motion).
     <Stagger className={compact ? 'space-y-4 py-3' : 'space-y-5 py-5'}>
-      <DashboardGreeting userName={settings.userName} exams={exams} />
+      <DashboardGreeting userName={settings.userName} />
 
       {/* While the very first read is still running, the loader stands in so the
           "add an exam" prompt doesn't flash before the exams arrive. */}

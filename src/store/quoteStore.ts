@@ -7,10 +7,10 @@ interface QuoteStore {
   quote: DailyQuote | null;
   /** 'offline' | 'failed' when today's quote could not be fetched, otherwise null */
   error: 'offline' | 'failed' | null;
-  /** Opens the popup with today's quote (Settings button, "Try again"). */
+  /** Opens the popup with today's quote (Settings button). */
   openToday: () => Promise<void>;
-  /** Opens the popup by itself, once a day. */
-  checkForNew: () => Promise<void>;
+  /** Opens the popup by itself, only once a day. */
+  showOncePerDay: () => Promise<void>;
   close: () => void;
 }
 
@@ -32,7 +32,7 @@ export const useQuoteStore = create<QuoteStore>((set, get) => ({
     }
   },
 
-  checkForNew: async () => {
+  showOncePerDay: async () => {
     if (get().open || hasSeenToday()) return;
     try {
       const quote = await fetchTodayQuote();
@@ -40,7 +40,7 @@ export const useQuoteStore = create<QuoteStore>((set, get) => ({
       markSeenToday();
       set({ open: true, loading: false, quote, error: null });
     } catch {
-      /* a missed check is harmless; the next launch tries again */
+      /* offline: the next launch tries again */
     }
   },
 

@@ -1,27 +1,39 @@
-import { computeGreetingSummary } from '@/lib/greeting';
-import { Rise, SplitWords } from '@/components/motion/Reveal';
-import type { Exam } from '@/types';
+import { useLayoutEffect, useRef } from 'react';
+import { timeGreeting } from '@/lib/greeting';
+import { Rise } from '@/components/motion/Reveal';
 
-interface DashboardGreetingProps {
-  userName?: string;
-  exams: Exam[];
-}
+const MAX_PX = 26;
 
-export function DashboardGreeting({ userName, exams }: DashboardGreetingProps) {
-  const { timeGreeting, headline } = computeGreetingSummary({ exams });
+/** The greeting and name, always on one line: the type shrinks until it fits. */
+export function DashboardGreeting({ userName }: { userName?: string }) {
+  const ref = useRef<HTMLHeadingElement>(null);
+  const text = `${timeGreeting()}${userName ? `, ${userName.trim()}` : ''}`;
   const dateLine = new Date().toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'long' });
+
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const fit = () => {
+      el.style.fontSize = `${MAX_PX}px`;
+      // scrollWidth is the full one-line width; a little room is left for rounding.
+      if (el.scrollWidth > el.clientWidth) {
+        el.style.fontSize = `${Math.floor((MAX_PX * el.clientWidth * 10) / el.scrollWidth) / 10}px`;
+      }
+    };
+    fit();
+    void document.fonts?.ready.then(fit);
+    window.addEventListener('resize', fit);
+    return () => window.removeEventListener('resize', fit);
+  }, [text]);
 
   return (
     <header className="min-w-0 max-w-full">
       <Rise>
-        <p className="font-hand text-2xl leading-none text-ink-muted">{dateLine}</p>
+        <p className="font-hand text-xl leading-none text-ink-muted">{dateLine}</p>
       </Rise>
-      <h1 className="mt-2 max-w-full break-words font-serif text-[clamp(2.25rem,9.5vw,4.25rem)] leading-[1.02] text-ink">
-        <SplitWords text={`${timeGreeting}${userName ? `, ${userName}` : ''}.`} />
+      <h1 ref={ref} className="mt-1.5 overflow-hidden whitespace-nowrap font-serif leading-[1.3] text-ink">
+        {text}
       </h1>
-      <Rise as="p" className="mt-3 max-w-md break-words text-base leading-relaxed text-ink-muted">
-        {headline}
-      </Rise>
     </header>
   );
 }
