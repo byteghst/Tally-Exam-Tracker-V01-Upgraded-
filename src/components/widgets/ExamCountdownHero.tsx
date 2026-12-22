@@ -35,11 +35,11 @@ export function ExamCountdownHero({ exam, onAddExam }: ExamCountdownHeroProps) {
   if (!exam) {
     return (
       <Rise>
-        <GlassCard className="p-6">
+        <GlassCard className="p-4">
           <p className="text-sm font-semibold text-ink-muted">Next exam</p>
-          <p className="mt-5 font-serif text-[2.25rem] leading-[1.12] text-ink">Nothing ahead.</p>
-          <p className="mt-3 max-w-xs text-ink-muted">Exams you add will show up here with a live countdown.</p>
-          <Button size="sm" variant="secondary" className="mt-5" onClick={onAddExam}>
+          <p className="mt-3 font-serif text-[1.5rem] leading-[1.12] text-ink">Nothing ahead.</p>
+          <p className="mt-2 max-w-xs text-sm text-ink-muted">Exams you add will show up here with a live countdown.</p>
+          <Button size="sm" variant="secondary" className="mt-3" onClick={onAddExam}>
             Add exam
           </Button>
         </GlassCard>
@@ -52,25 +52,25 @@ export function ExamCountdownHero({ exam, onAddExam }: ExamCountdownHeroProps) {
 
   return (
     <Rise>
-      <article className="sheet-paper p-5">
+      <article className="sheet-paper p-4">
         <div className="flex items-center justify-between gap-3">
           <p className="text-sm font-semibold text-ink-muted">Next exam</p>
           <span className="rounded-full bg-accent-soft px-3 py-1 text-xs font-semibold capitalize text-ink">{exam.type}</span>
         </div>
 
-        <h2 className="mt-2 font-serif text-[1.75rem] leading-[1.2] text-ink">{exam.name}</h2>
+        <h2 className="mt-2 font-serif text-[1.35rem] leading-[1.25] text-ink">{exam.name}</h2>
         <p className="mt-1 text-sm text-ink-muted">
           {formatDate(exam.date)}
           {exam.startTime ? ` at ${formatTime12(exam.startTime)}` : ''}
         </p>
 
-        <div className="mt-5 flex items-end gap-3">
-          <motion.p variants={maskUp} className="font-serif text-[6rem] leading-[0.8] text-accent">
+        <div className="mt-3 flex items-end gap-2.5">
+          <motion.p variants={maskUp} className="font-serif text-[3.75rem] leading-[0.8] text-accent">
             {animatedDays}
           </motion.p>
-          <p className="font-hand text-3xl leading-none text-ink">{label.toLowerCase()}</p>
+          <p className="font-hand text-2xl leading-none text-ink">{label.toLowerCase()}</p>
         </div>
-        <TallyStrokes value={days} className="mt-4" />
+        <TallyStrokes value={days} className="mt-3" />
 
         {exam.startTime && (
           <LiveCountdown
@@ -78,7 +78,7 @@ export function ExamCountdownHero({ exam, onAddExam }: ExamCountdownHeroProps) {
             variant="block"
             pastLabel="Started"
             pastSuffix=" ago"
-            className="mt-5"
+            className="mt-3"
           />
         )}
 
@@ -86,7 +86,7 @@ export function ExamCountdownHero({ exam, onAddExam }: ExamCountdownHeroProps) {
 
         <Link
           to={`/exams/${exam.id}`}
-          className="group mt-5 flex h-14 w-full items-center justify-center gap-2 rounded-control bg-accent text-base font-semibold leading-snug text-accent-on shadow-key active:translate-y-[3px] active:shadow-none"
+          className="group mt-3 flex h-11 w-full items-center justify-center gap-2 rounded-control bg-accent text-sm font-semibold leading-snug text-accent-on shadow-key active:translate-y-[3px] active:shadow-none"
         >
           Open exam
           <ArrowRight size={18} className="transition-transform duration-300 group-hover:translate-x-1" />

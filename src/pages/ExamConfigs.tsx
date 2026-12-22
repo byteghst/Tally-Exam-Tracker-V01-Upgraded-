@@ -23,10 +23,9 @@ export function ExamConfigs() {
   const [toDelete, setToDelete] = useState<ExamConfig | undefined>(undefined);
 
   return (
-    <Stagger className="space-y-8 py-8">
+    <Stagger className="space-y-5 py-5">
       <PageHeader
         title="Configs"
-        note="scoring templates for your courses"
         action={
           <Button
           size="sm"

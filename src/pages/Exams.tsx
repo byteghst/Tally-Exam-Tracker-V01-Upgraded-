@@ -93,7 +93,7 @@ export function Exams() {
   const countOf = (value: ExamType | 'all') => (value === 'all' ? exams.length : exams.filter((e) => e.type === value).length);
 
   return (
-    <Stagger className="space-y-8 py-8" stagger={0.05}>
+    <Stagger className="space-y-5 py-5" stagger={0.05}>
       <PageHeader title="Exams" note={`${exams.length} on record`} />
 
       {nextExam && <NextExamBanner exam={nextExam} />}

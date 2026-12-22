@@ -115,7 +115,7 @@ export function ExamDetail() {
   ];
 
   return (
-    <Stagger className="space-y-8 py-8">
+    <Stagger className="space-y-5 py-5">
       <Rise>
         <BackButton />
       </Rise>
