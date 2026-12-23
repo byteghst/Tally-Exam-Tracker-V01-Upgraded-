@@ -57,28 +57,17 @@ echo "Stable signing config appended to android/app/build.gradle"
 # ---------------------------------------------------------------------------
 RES=android/app/src/main/res
 
-if [ -f resources/splash-logo.png ] && [ -f resources/splash-logo-dark.png ]; then
-  mkdir -p "$RES/drawable" "$RES/drawable-nodpi" "$RES/drawable-night-nodpi" \
-    "$RES/values" "$RES/values-night" "$RES/values-v31"
+if [ -f resources/android/splash_logo.xml ] && [ -f resources/android/splash_logo_dark.xml ]; then
+  mkdir -p "$RES/drawable" "$RES/drawable-night" "$RES/values" "$RES/values-night" "$RES/values-v31"
 
-  cp resources/splash-logo.png "$RES/drawable-nodpi/splash_logo_src.png"
-  cp resources/splash-logo-dark.png "$RES/drawable-night-nodpi/splash_logo_src.png"
+  cp resources/android/splash_logo.xml "$RES/drawable/splash_logo.xml"
+  cp resources/android/splash_logo_dark.xml "$RES/drawable-night/splash_logo.xml"
 
   splash_color() {
     printf '<?xml version="1.0" encoding="utf-8"?>\n<resources>\n    <color name="tally_splash_bg">%s</color>\n</resources>\n' "$1"
   }
   splash_color '#F5F5F3' > "$RES/values/tally_splash.xml"
   splash_color '#000000' > "$RES/values-night/tally_splash.xml"
-
-  cat > "$RES/drawable/splash_logo.xml" <<'XML'
-<?xml version="1.0" encoding="utf-8"?>
-<inset xmlns:android="http://schemas.android.com/apk/res/android"
-    android:drawable="@drawable/splash_logo_src"
-    android:insetLeft="0%"
-    android:insetTop="0%"
-    android:insetRight="0%"
-    android:insetBottom="0%" />
-XML
 
   cat > "$RES/values-v31/styles.xml" <<'XML'
 <?xml version="1.0" encoding="utf-8"?>
@@ -95,6 +84,26 @@ XML
 else
   echo "splash logos not found - skipping Android 12+ launch screen patch"
 fi
+
+# ---------------------------------------------------------------------------
+# Full-size launcher icon
+#
+# @capacitor/assets insets both adaptive layers by another 16.7% (the artwork
+# already has its own margin), so the logo looked tiny, and it upscales small
+# PNGs. Replace them with a solid black layer and a vector mark.
+# ---------------------------------------------------------------------------
+mkdir -p "$RES/drawable" "$RES/mipmap-anydpi-v26"
+cp resources/android/ic_tally_foreground.xml "$RES/drawable/ic_tally_foreground.xml"
+printf '<?xml version="1.0" encoding="utf-8"?>\n<resources>\n    <color name="tally_icon_bg">#000000</color>\n</resources>\n' > "$RES/values/tally_icon.xml"
+for name in ic_launcher ic_launcher_round; do
+  cat > "$RES/mipmap-anydpi-v26/$name.xml" <<'XML'
+<?xml version="1.0" encoding="utf-8"?>
+<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
+    <background android:drawable="@color/tally_icon_bg" />
+    <foreground android:drawable="@drawable/ic_tally_foreground" />
+</adaptive-icon>
+XML
+done
 
 # ---------------------------------------------------------------------------
 # 3. Reliable reminders

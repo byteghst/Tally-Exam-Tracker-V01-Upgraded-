@@ -88,7 +88,60 @@ async function splashScreens(sharp) {
   }
 }
 
+// Android vector drawables: drawn by the phone at its own resolution, so the
+// launcher icon and the Android 12+ launch logo are always sharp.
+const vector = (dp, dpH, vw, vh, body) =>
+  `<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="${dp}dp" android:height="${dpH}dp"
+    android:viewportWidth="${vw}" android:viewportHeight="${vh}">
+${body}
+</vector>
+`;
+const shape = (fill, d) => `    <path android:fillColor="${fill}" android:pathData="${d}" />`;
+const box = (x, y, w, h) => `M${x},${y}h${w}v${h}h${-w}z`;
+
+// The launcher shows the middle two thirds of the 108dp layer; 0.92 makes the
+// mark fill that circle without clipping the tips of the orange stroke.
+const LAUNCHER_SCALE = 0.92;
+
+function launcherForeground() {
+  const bars = [[376, 92], [515, 89], [651, 88], [787, 91]].map(([x, w]) => shape(WHITE, box(x, 316, w, 611)));
+  const stroke = shape(ORANGE, 'M248,702L1006,374V474L248,801Z');
+  const group = `    <group android:pivotX="${CENTER}" android:pivotY="${CENTER}" android:scaleX="${LAUNCHER_SCALE}" android:scaleY="${LAUNCHER_SCALE}">
+${[...bars, stroke].join('\n')}
+    </group>`;
+  return vector(108, 108, BOX, BOX, group);
+}
+
+/** The 200x100 logo lockup as a vector, centred in the 288dp launch icon area. */
+function splashLogo(mode) {
+  const art = readFileSync(`src/assets/brand/tally-${mode}.svg`, 'utf8');
+  const fills = Object.fromEntries([...art.matchAll(/\.(st\d+)\{fill:(#[0-9A-Fa-f]{6});\}/g)].map((m) => [m[1], m[2]]));
+  const attr = (tag, name) => tag.match(new RegExp(`\\s${name}="([^"]*)"`))?.[1];
+  const shapes = [...art.matchAll(/<(path|rect|polygon)\b[^>]*>/g)].map(([tag, kind]) => {
+    let d;
+    if (kind === 'path') d = attr(tag, 'd');
+    else if (kind === 'rect') d = box(...['x', 'y', 'width', 'height'].map((n) => Number(attr(tag, n))));
+    else d = `M${attr(tag, 'points').trim().split(/\s+/).join(' L')}Z`;
+    return shape(fills[attr(tag, 'class')] ?? BLACK, d.replace(/\s+/g, ' ').trim());
+  });
+  // 326 units across 288dp keeps the logo inside Android's 192dp circle.
+  const body = `    <group android:translateX="63.4" android:translateY="113">
+${shapes.join('\n')}
+    </group>`;
+  return vector(288, 288, 326, 326, body);
+}
+
+function androidVectors() {
+  mkdirSync('resources/android', { recursive: true });
+  writeFileSync('resources/android/ic_tally_foreground.xml', launcherForeground());
+  writeFileSync('resources/android/splash_logo.xml', splashLogo('light'));
+  writeFileSync('resources/android/splash_logo_dark.xml', splashLogo('dark'));
+}
+
 async function main() {
+  androidVectors();
   let sharp;
   try {
     ({ default: sharp } = await import('sharp'));
