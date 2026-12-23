@@ -50,12 +50,12 @@ export function Segmented<T extends string>({ options, value, onChange, label, c
               aria-pressed={active}
               onClick={() => onChange(option.value)}
               className={clsx(
-                'relative flex min-w-0 flex-1 items-center justify-center gap-1.5 rounded-full px-3 py-2.5 text-sm font-semibold capitalize transition-colors duration-300 ease-out',
+                'relative flex min-w-0 flex-1 items-center justify-center gap-1 whitespace-nowrap rounded-full px-1 py-2.5 text-[13px] font-semibold capitalize transition-colors duration-300 ease-out',
                 'disabled:pointer-events-none disabled:opacity-35',
                 active ? (option.color ? solid : 'text-accent') : 'text-ink-muted hover:text-ink'
               )}
             >
-              {active && <Check size={15} strokeWidth={3} className="relative shrink-0" />}
+              {active && <Check size={13} strokeWidth={3} className="relative shrink-0" />}
               <span className="relative">{option.label}</span>
             </button>
           );

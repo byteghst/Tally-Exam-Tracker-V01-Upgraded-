@@ -338,15 +338,15 @@ function TrackerLegend() {
   ];
   return (
     <ul
-      className="mt-3 flex items-center justify-between rounded-full bg-ink/[0.04] px-5 py-2.5"
+      className="mt-3 flex items-center justify-between rounded-full bg-ink/[0.04] px-4 py-2.5"
       aria-label="What the circles mean: prayed, missed, locked"
     >
       {items.map((it) => (
-        <li key={it.text} className="flex items-center gap-2">
+        <li key={it.text} className="flex items-center gap-1.5 whitespace-nowrap">
           <span className={clsx('flex h-[18px] w-[18px] items-center justify-center rounded-full', it.chip)} aria-hidden>
             {it.icon}
           </span>
-          <span className="font-serif text-[15px] italic text-ink-muted">{it.text}</span>
+          <span className="font-serif text-[13px] italic text-ink-muted">{it.text}</span>
         </li>
       ))}
     </ul>

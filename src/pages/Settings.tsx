@@ -173,7 +173,9 @@ export function Settings() {
       <PageHeader title="Settings" />
 
       <Section label="Account" card>
-        <p className="font-serif text-[1.5rem] leading-[1.25] italic text-ink">{user?.email}</p>
+        <p className="truncate font-serif text-[1.05rem] leading-[1.35] italic text-ink" title={user?.email}>
+          {user?.email}
+        </p>
         <p className="mt-2 text-sm text-ink-muted">
           Your exams and configs sync to every device you sign in on.
         </p>
@@ -287,7 +289,7 @@ export function Settings() {
                 onChange={(exams) => updateSettings({ notificationPrefs: { ...prefs, exams } })}
               />
               <ToggleRow
-                label="Evening-before exam heads-up"
+                label="Night-before reminder"
                 hint="8:00 PM the night before each exam"
                 checked={prefs.examEveningBefore !== false}
                 onChange={(examEveningBefore) => updateSettings({ notificationPrefs: { ...prefs, examEveningBefore } })}

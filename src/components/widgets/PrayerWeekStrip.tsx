@@ -135,14 +135,14 @@ export function PrayerWeekStrip({
               </p>
               <p className="font-numeric text-xs tabular-nums text-ink-muted">{selectedCount}/5</p>
             </div>
-            <ul className="mt-3 flex items-start justify-between gap-1">
+            <ul className="mt-3 flex items-start justify-between">
               {day.windows.map((w) => {
                 const prayed = (logDays[selected] ?? []).includes(w.key);
                 const isLocked = locked(selected, w.start);
                 // named for the day being edited, not for today
                 const name = prayerName(w.key, parseISODate(selected));
                 return (
-                  <li key={w.key} className="flex flex-1 flex-col items-center gap-1.5">
+                  <li key={w.key} className="flex min-w-0 flex-1 flex-col items-center gap-1.5">
                     <button
                       type="button"
                       disabled={isLocked}
@@ -161,7 +161,7 @@ export function PrayerWeekStrip({
                     >
                       <Check size={16} strokeWidth={3} />
                     </button>
-                    <span className="text-[11px] text-ink-muted">{name}</span>
+                    <span className="whitespace-nowrap text-[10.5px] tracking-tight text-ink-muted">{name}</span>
                   </li>
                 );
               })}
