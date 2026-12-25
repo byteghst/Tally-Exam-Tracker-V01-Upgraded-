@@ -634,24 +634,26 @@ function PrayerOverlay({
                     >
                       {missed ? <X size={16} strokeWidth={3} /> : <Check size={16} strokeWidth={3} />}
                     </button>
-                    <span
-                      className={clsx(
-                        'text-base',
-                        status === 'past' && !prayed ? 'text-ink-muted' : 'text-ink',
-                        (status === 'active' || isJumma) && 'font-semibold'
-                      )}
-                    >
-                      {w.name}
-                    </span>
-                    {isJumma && (
-                      <span className="rounded-full bg-forest px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-surface-raised">
-                        Friday
+                    <div className="flex flex-col items-start gap-0.5">
+                      <span
+                        className={clsx(
+                          'whitespace-nowrap text-base',
+                          status === 'past' && !prayed ? 'text-ink-muted' : 'text-ink',
+                          (status === 'active' || isJumma) && 'font-semibold'
+                        )}
+                      >
+                        {w.name}
                       </span>
-                    )}
+                      {isJumma && (
+                        <span className="rounded-full bg-forest px-2 py-0.5 text-[10px] font-bold uppercase leading-none tracking-wider text-surface-raised">
+                          Friday
+                        </span>
+                      )}
+                    </div>
                   </div>
                   <span
                     className={clsx(
-                      'font-numeric text-sm tabular-nums',
+                      'font-numeric whitespace-nowrap text-sm tabular-nums',
                       status === 'active' ? 'text-accent' : status === 'past' ? 'text-ink-faint' : 'text-ink-muted'
                     )}
                   >
